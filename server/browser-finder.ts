@@ -20,7 +20,7 @@ export interface BrowserInfo {
  * three behaviours on `=== 'chromium'` instead would have silently given
  * every future Chromium-based browser a BiDi-shaped, CDP-less session.
  */
-export const CHROMIUM_FAMILY = new Set(['chromium', 'brave', 'vivaldi', 'opera', 'opera_gx', 'edge', 'helium']);
+export const CHROMIUM_FAMILY = new Set(['chromium', 'brave', 'vivaldi', 'opera', 'opera_gx', 'edge', 'helium', 'google-chrome']);
 
 export function isChromiumFamily(browserType: string): boolean {
   return CHROMIUM_FAMILY.has(browserType);
@@ -356,6 +356,19 @@ export function getBrowserInfo(): BrowserInfo[] {
     displayName: 'Microsoft Edge',
     executablePath: edgePath || '',
     available: !!edgePath,
+  });
+
+  // ── Google Chrome ────────────────────────────────────────────────────
+  // Chromium-based, so isChromiumFamily() routes it through Chromium's exact
+  // launch flags, CDP diagnostics and resize path -- only the binary differs.
+  // Google Chrome stable is installed at /usr/bin/google-chrome-stable on the VPS.
+  const chromePath = findExecutable('google-chrome') || findExecutable('google-chrome-stable') ||
+    BROWSER_PATHS.chrome.find(p => existsSync(p)) || null;
+  browsers.push({
+    name: 'google-chrome',
+    displayName: 'Google Chrome',
+    executablePath: chromePath || '',
+    available: !!chromePath,
   });
 
   // ── Helium ───────────────────────────────────────────────────────────
