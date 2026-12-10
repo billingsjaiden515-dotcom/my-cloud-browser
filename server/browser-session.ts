@@ -1175,7 +1175,7 @@ export class BrowserSession {
     // (webrtc-streamer.ts:304-318), so it is handled, but this is a real
     // increase in per-frame cost and is the main thing to watch after deploy.
     const DISPLAY_W = 1920;
-    const DISPLAY_H = 1200;
+    const DISPLAY_H = 1080;
     // Measured window geometry is still logged for diagnosis, and still
     // required for click routing (x11Click) and chrome offsets, but it no
     // longer determines the capture rectangle.
