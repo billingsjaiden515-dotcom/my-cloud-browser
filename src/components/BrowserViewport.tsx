@@ -406,7 +406,7 @@ export function BrowserViewport({ api, connectionState, videoRef, immersive, vol
           cursor: 'default',
           // object-fit cover ensures video exactly fits the container with cropping (no stretching).
           objectFit: 'cover',
-          objectPosition: 'bottom',
+          objectPosition: 'top',
           userSelect: 'none',
           WebkitUserSelect: 'none',
           MozUserSelect: 'none',
