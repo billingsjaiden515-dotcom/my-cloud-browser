@@ -2116,19 +2116,6 @@ export class BrowserSession {
     const newW = parseInt(match[1], 10);
     const newH = parseInt(match[2], 10);
 
-    // Apply the mode via xrandr to VIRTUAL1 (the Xvfb virtual output)
-    try {
-      // Remove existing mode first to avoid "Invalid mode" errors
-      try { execSync(`xrandr --output VIRTUAL1 --mode ${newW}x${newH}`, { stdio: 'ignore' }); } catch {}
-      try { execSync(`xrandr --addmode VIRTUAL1 ${newW}x${newH}`, { stdio: 'ignore' }); } catch {}
-      try { execSync(`xrandr --output VIRTUAL1 --mode ${newW}x${newH}`, { stdio: 'ignore' }); } catch {}
-      // Force re-panic the display if xrandr is unresponsive (rare)
-      try { execSync(`xrandr --output VIRTUAL1 --pos 0x0 --zoom 1`, { stdio: 'ignore' }); } catch {}
-    } catch (e) {
-      console.error(`[Resize] xrandr failed: ${e instanceof Error ? e.message : String(e)}`);
-      return;
-    }
-
     // Restructure the capture region: since ffmpeg's x11grab is a single
     // continuous grab from (0,0), we cannot re-point it without killing the
     // process. To fluidly resize without a restart, we send a SIGHUP that
