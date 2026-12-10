@@ -1353,7 +1353,9 @@ export class BrowserSession {
   }
 
   getViewport(): { width: number; height: number } {
-    return { width: this.viewportWidth, height: this.viewportHeight };
+    // Return the full window dimensions (including chrome/tab strip), not
+    // just the inner page area. The frontend displays the full capture region.
+    return { width: this.winW, height: this.winH };
   }
 
   /**
