@@ -336,16 +336,8 @@ export class WebRTCStreamer {
           (frameWidth !== this.currentWidth || frameHeight !== this.currentHeight)) {
         this.currentWidth = frameWidth;
         this.currentHeight = frameHeight;
-        if (!this.encoderRestarting) {
-          this.encoderRestarting = true;
-          // Restart encoder with new dimensions (drop any queued frames).
-          // Deliberately NOT awaited: this runs on the frame path, and stop()
-          // clears its state synchronously so start() can begin immediately
-          // while the old ffmpeg is reaped in the background.
-          void this.encoder.stop();
-          this.encoder.start(frameWidth, frameHeight);
-          this.encoderRestarting = false;
-        }
+        // Dimensions updated via capture resize (restartX11Capture); encoder
+        // continues running with its configured settings.
       }
 
       this.encoder.writeJpeg(jpegData, frameWidth, frameHeight);
