@@ -362,8 +362,7 @@ export function getBrowserInfo(): BrowserInfo[] {
   // Chromium-based, so isChromiumFamily() routes it through Chromium's exact
   // launch flags, CDP diagnostics and resize path -- only the binary differs.
   // Google Chrome stable is installed at /usr/bin/google-chrome-stable on the VPS.
-  const chromePath = findExecutable('google-chrome') || findExecutable('google-chrome-stable') ||
-    BROWSER_PATHS.chrome.find(p => existsSync(p)) || null;
+  const chromePath = existsSync('/usr/bin/google-chrome-stable') ? '/usr/bin/google-chrome-stable' : null;
   browsers.push({
     name: 'google-chrome',
     displayName: 'Google Chrome',
