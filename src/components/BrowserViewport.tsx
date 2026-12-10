@@ -159,11 +159,45 @@ export function BrowserViewport({ api, connectionState, videoRef, immersive, vol
     };
   }, [videoRef]);
 
+  // Convert client mouse coords to video-relative coords, accounting for
+  // object-fit cover cropping/letterboxing. Uses exact math ensuring accurate
+  // clicks even when video is scaled/letterboxed to fit the container.
+  const toPageCoords = useCallback((evt: React.MouseEvent | MouseEvent, container: HTMLDivElement, video: HTMLVideoElement) => {
+    const rect = container.getBoundingClientRect();
+    const CW = rect.width;
+    const CH = rect.height;
+    const VW = video.videoWidth || 1920;
+    const VH = video.videoHeight || 1200;
+    
+    const scale = Math.max(CW / VW, CH / VH);
+    const renderedW = VW * scale;
+    const renderedH = VH * scale;
+    
+    const offsetX = (renderedW - CW) / 2;
+    const offsetY = (renderedH - CH) / 2;
+    
+    const localX = evt.clientX - rect.left;
+    const localY = evt.clientY - rect.top;
+    
+    let sx = (localX + offsetX) / scale;
+    let sy = (localY + offsetY) / scale;
+    
+    sx = Math.min(Math.max(sx, 0), VW - 1);
+    sy = Math.min(Math.max(sy, 0), VH - 1);
+    
+    return { 
+      x: Math.round(sx), 
+      y: Math.round(sy),
+      nx: sx / VW, 
+      ny: sy / VH 
+    };
+  }, [videoRef]);
+
   const handleMouseDown = useCallback((e: React.MouseEvent) => {
     if (!isConnected) return;
     e.preventDefault();
     containerRef.current?.focus();
-    const { x, y, nx, ny } = getRelativeCoords(e);
+    const { x, y, nx, ny } = toPageCoords(e, containerRef.current!, videoRef.current!);
     const button = e.button === 2 ? 'right' : e.button === 1 ? 'middle' : 'left';
     // Guard: ignore a repeat press of the SAME button while it's already held
     // (synthetic repeats / double-fire) — a second down would desync the
@@ -179,12 +213,12 @@ export function BrowserViewport({ api, connectionState, videoRef, immersive, vol
       const now = performance.now();
       if (now - lastMouseMoveTime.current < 33) return;
       lastMouseMoveTime.current = now;
-      const coords = getRelativeCoords(we);
+      const coords = toPageCoords(we, containerRef.current!, videoRef.current!);
       api.sendMouseAction({ action: 'move', nx: coords.nx, ny: coords.ny });
     };
     const onUp = (we: MouseEvent) => {
       if (dragRef.current) {
-        const coords = getRelativeCoords(we);
+        const coords = toPageCoords(we, containerRef.current!, videoRef.current!);
         api.sendMouseAction({ action: 'up', nx: coords.nx, ny: coords.ny, button: dragRef.current.button });
         dragRef.current = null;
       }
@@ -209,7 +243,7 @@ export function BrowserViewport({ api, connectionState, videoRef, immersive, vol
   const handleDoubleClick = useCallback((e: React.MouseEvent) => {
     if (!isConnected) return;
     e.preventDefault();
-    const coords = getRelativeCoords(e);
+    const coords = toPageCoords(e, containerRef.current!, videoRef.current!);
     const button = e.button === 2 ? 'right' : e.button === 1 ? 'middle' : 'left';
     api.sendMouseAction({ action: 'click', nx: coords.nx, ny: coords.ny, button });
   }, [isConnected, getRelativeCoords, api]);
@@ -221,7 +255,7 @@ export function BrowserViewport({ api, connectionState, videoRef, immersive, vol
     const now = performance.now();
     if (now - lastMouseMoveTime.current < 33) return;
     lastMouseMoveTime.current = now;
-    const coords = getRelativeCoords(e);
+    const coords = toPageCoords(e, containerRef.current!, videoRef.current!);
     api.sendMouseAction({ action: 'move', nx: coords.nx, ny: coords.ny });
   }, [isConnected, getRelativeCoords, api]);
 
@@ -391,8 +425,8 @@ export function BrowserViewport({ api, connectionState, videoRef, immersive, vol
           width: '100%',
           height: '100%',
           cursor: 'default',
-          // object-fit fill keeps 1:1 aspect ratio with no black voids.
-          objectFit: 'fill',
+          // object-fit cover ensures video exactly fits the container with cropping (no stretching).
+          objectFit: 'cover',
           objectPosition: 'center',
           userSelect: 'none',
           WebkitUserSelect: 'none',
