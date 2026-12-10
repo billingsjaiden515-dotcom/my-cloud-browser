@@ -325,28 +325,7 @@ export function BrowserViewport({ api, connectionState, videoRef, immersive, vol
   const resizeDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const sendResizeViewport = useCallback((width: number, height: number) => {
     if (!api.sessionId) return;
-    // Debounce resize messages to avoid flooding the server
-    if (resizeDebounceRef.current) clearTimeout(resizeDebounceRef.current);
-    resizeDebounceRef.current = setTimeout(() => {
-      api.sendResizeViewport(width, height).catch(() => { /* best effort */ });
-    }, RESIZE_DEBOUNCE_MS);
-  }, [api.sessionId, api.sendResizeViewport]);
-
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    const ro = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        const { width, height } = entry.contentRect;
-        const dpr = window.devicePixelRatio || 1;
-        const w = Math.round(width * dpr);
-        const h = Math.round(height * dpr);
-        sendResizeViewport(w, h);
-      }
-    });
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [sendResizeViewport]);
+  }, [api.sessionId]);
 
   // FIX 1: WebRTC data channel .onmessage handler for cursor_change events.
   // When the server detects a hardware cursor change (via xdotool), it sends

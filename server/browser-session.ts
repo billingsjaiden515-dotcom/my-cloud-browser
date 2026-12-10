@@ -480,7 +480,7 @@ export class BrowserSession {
           // black strip in the stream. Chromium and the Blink-based browsers
           // accept --window-size=1920,1200 without complaint; the window border
           // shadow is outside the capture region and is not clipped here.
-          '--window-size=1920,1200',
+          '--window-size=1920,1080',
           // Start maximized so the window fills the display and the window
           // manager has no off-screen room to drag it into when a titlebar
           // click is misread as a drag (the "screen shift" bug). Keep this in
