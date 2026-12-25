@@ -1137,35 +1137,35 @@ export default function App() {
               <button
                 onClick={() => setSettingsTab('appearance')}
                 className={`w-full flex items-center gap-2 px-3 py-2 text-sm rounded-lg border transition-colors text-left ${settingsTab === 'appearance' ? 'bg-primary border-primary' : 'border-transparent hover:bg-white/10'}`}
-                style={{ color: settingsTab === 'appearance' ? 'var(--primary-text)' : 'var(--muted)' }}
+                style={{ color: settingsTab === 'appearance' ? 'var(--primary-text)' : '#e5e7eb' }}
               >
                 <Sun className="w-4 h-4" /> Appearance
               </button>
               <button
                 onClick={() => setSettingsTab('audio')}
                 className={`w-full flex items-center gap-2 px-3 py-2 text-sm rounded-lg border transition-colors text-left ${settingsTab === 'audio' ? 'bg-primary border-primary' : 'border-transparent hover:bg-white/10'}`}
-                style={{ color: settingsTab === 'audio' ? 'var(--primary-text)' : 'var(--muted)' }}
+                style={{ color: settingsTab === 'audio' ? 'var(--primary-text)' : '#e5e7eb' }}
               >
                 <Volume2 className="w-4 h-4" /> Audio
               </button>
               <button
                 onClick={() => setSettingsTab('cloaking')}
                 className={`w-full flex items-center gap-2 px-3 py-2 text-sm rounded-lg border transition-colors text-left ${settingsTab === 'cloaking' ? 'bg-primary border-primary' : 'border-transparent hover:bg-white/10'}`}
-                style={{ color: settingsTab === 'cloaking' ? 'var(--primary-text)' : 'var(--muted)' }}
+                style={{ color: settingsTab === 'cloaking' ? 'var(--primary-text)' : '#e5e7eb' }}
               >
                 <Globe className="w-4 h-4" /> Cloaking
               </button>
               <button
                 onClick={() => setSettingsTab('stream')}
                 className={`w-full flex items-center gap-2 px-3 py-2 text-sm rounded-lg border transition-colors text-left ${settingsTab === 'stream' ? 'bg-primary border-primary' : 'border-transparent hover:bg-white/10'}`}
-                style={{ color: settingsTab === 'stream' ? 'var(--primary-text)' : 'var(--muted)' }}
+                style={{ color: settingsTab === 'stream' ? 'var(--primary-text)' : '#e5e7eb' }}
               >
                 <Monitor className="w-4 h-4" /> Stream
               </button>
               <button
                 onClick={() => setSettingsTab('telemetry')}
                 className={`w-full flex items-center gap-2 px-3 py-2 text-sm rounded-lg border transition-colors text-left ${settingsTab === 'telemetry' ? 'bg-primary border-primary' : 'border-transparent hover:bg-white/10'}`}
-                style={{ color: settingsTab === 'telemetry' ? 'var(--primary-text)' : 'var(--muted)' }}
+                style={{ color: settingsTab === 'telemetry' ? 'var(--primary-text)' : '#e5e7eb' }}
               >
                 <Activity className="w-4 h-4" /> Telemetry
               </button>
@@ -1181,7 +1181,7 @@ export default function App() {
                 className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm transition-colors text-left"
                 style={{
                   background: theme === t.value ? 'var(--primary)' : 'transparent',
-                  color: theme === t.value ? 'var(--primary-text)' : 'var(--text)',
+                  color: theme === t.value ? 'var(--primary-text)' : '#f3f4f6',
                 }}
                 onMouseEnter={e => {
                   if (theme !== t.value) e.currentTarget.style.background = 'var(--surface-2)';
@@ -1202,7 +1202,7 @@ export default function App() {
           </div>
           <div className="space-y-3" style={{ display: settingsTab === 'audio' ? 'block' : 'none' }}>
             <div>
-              <div className="flex justify-between text-xs mb-1" style={{ color: 'var(--muted)' }}>
+              <div className="flex justify-between text-xs mb-1" style={{ color: '#9ca3af' }}>
                 <span>Volume Boost</span>
                 <span>{audioSettings.volume}%</span>
               </div>
@@ -1218,7 +1218,7 @@ export default function App() {
               />
             </div>
             <div>
-              <div className="flex justify-between text-xs mb-1" style={{ color: 'var(--muted)' }}>
+              <div className="flex justify-between text-xs mb-1" style={{ color: '#9ca3af' }}>
                 <span>Bass Boost</span>
                 <span>{audioSettings.bass} dB</span>
               </div>
@@ -1234,7 +1234,7 @@ export default function App() {
               />
             </div>
             <div>
-              <div className="flex justify-between text-xs mb-1" style={{ color: 'var(--muted)' }}>
+              <div className="flex justify-between text-xs mb-1" style={{ color: '#9ca3af' }}>
                 <span>Treble Boost</span>
                 <span>{audioSettings.treble} dB</span>
               </div>
@@ -1250,7 +1250,7 @@ export default function App() {
               />
             </div>
             <div>
-              <div className="flex justify-between text-xs mb-1" style={{ color: 'var(--muted)' }}>
+              <div className="flex justify-between text-xs mb-1" style={{ color: '#9ca3af' }}>
                 <span>Sound Quality</span>
                 <span>{audioSettings.quality === 'high' ? 'High' : audioSettings.quality === 'medium' ? 'Medium' : 'Low'}</span>
               </div>
@@ -1258,7 +1258,7 @@ export default function App() {
                 value={audioSettings.quality}
                 onChange={e => setAudioSettings(s => ({ ...s, quality: e.target.value as 'low' | 'medium' | 'high' }))}
                 className="w-full bg-surface-2 border rounded-lg text-xs cursor-pointer"
-                style={{ borderColor: 'var(--border)', color: 'var(--text)', borderRadius: '0.5rem' }}
+                style={{ borderColor: 'var(--border)', color: '#f3f4f6', borderRadius: '0.5rem' }}
               >
                 <option value="low">Low (32 kbps)</option>
                 <option value="medium">Medium (64 kbps)</option>
@@ -1268,7 +1268,7 @@ export default function App() {
             <button
               onClick={resetAudio}
               className="w-full px-3 py-1.5 text-xs border rounded-lg transition-colors cursor-pointer"
-              style={{ borderColor: 'var(--border)', color: 'var(--muted)', borderRadius: '0.5rem' }}
+              style={{ borderColor: 'var(--border)', color: '#9ca3af', borderRadius: '0.5rem' }}
             >
               <SlidersHorizontal className="w-5 h-5 stroke-[2.5] mr-2" /> Reset to Defaults
             </button>
@@ -1279,7 +1279,7 @@ export default function App() {
             style={{ display: settingsTab === 'stream' ? 'block' : 'none' }}
           >
             <div>
-              <div className="flex justify-between text-xs mb-1" style={{ color: 'var(--muted)' }}>
+              <div className="flex justify-between text-xs mb-1" style={{ color: '#9ca3af' }}>
                 <span>Target Resolution</span>
                 <span>
                   {streamResolution === '1920x1200'
@@ -1296,7 +1296,7 @@ export default function App() {
                   localStorage.setItem('stream_resolution', e.target.value);
                 }}
                 className="w-full bg-surface-2 border rounded-lg text-xs cursor-pointer"
-                style={{ borderColor: 'var(--border)', color: 'var(--text)', borderRadius: '0.5rem' }}
+                style={{ borderColor: 'var(--border)', color: '#f3f4f6', borderRadius: '0.5rem' }}
               >
                 <option value="1920x1200">1920x1200 (Full HD+)</option>
                 <option value="1280x720">1280x720 (HD)</option>
@@ -1304,7 +1304,7 @@ export default function App() {
               </select>
             </div>
             <div>
-              <div className="flex justify-between text-xs mb-1" style={{ color: 'var(--muted)' }}>
+              <div className="flex justify-between text-xs mb-1" style={{ color: '#9ca3af' }}>
                 <span>Target Bitrate</span>
                 <span>
                   {streamBitrate === 'high' ? 'High (6Mbps)' : streamBitrate === 'medium' ? 'Medium (3Mbps)' : 'Low (1Mbps)'}
@@ -1317,7 +1317,7 @@ export default function App() {
                   localStorage.setItem('stream_bitrate', e.target.value);
                 }}
                 className="w-full bg-surface-2 border rounded-lg text-xs cursor-pointer"
-                style={{ borderColor: 'var(--border)', color: 'var(--text)', borderRadius: '0.5rem' }}
+                style={{ borderColor: 'var(--border)', color: '#f3f4f6', borderRadius: '0.5rem' }}
               >
                 <option value="high">High (6 Mbps)</option>
                 <option value="medium">Medium (3 Mbps)</option>
@@ -1326,10 +1326,10 @@ export default function App() {
             </div>
             <div className="space-y-3" style={{ display: settingsTab === 'stream' ? 'block' : 'none' }}>
               <div className="pt-2 border-t" style={{ borderColor: 'var(--border)' }}>
-                <div className="flex justify-between text-xs mb-1" style={{ color: 'var(--muted)' }}>
+                <div className="flex justify-between text-xs mb-1" style={{ color: '#9ca3af' }}>
                   <span>Stream Settings</span>
                 </div>
-                <div className="flex justify-between text-xs mb-1" style={{ color: 'var(--muted)' }}>
+                <div className="flex justify-between text-xs mb-1" style={{ color: '#9ca3af' }}>
                   <span>Target FPS</span>
                   <span>{targetFps === 'unlimited' ? 'Unlimited' : targetFps}</span>
                 </div>
@@ -1337,7 +1337,7 @@ export default function App() {
                   value={targetFps}
                   onChange={e => setTargetFps(e.target.value)}
                   className="w-full bg-surface-2 border rounded-lg text-xs cursor-pointer"
-                  style={{ borderColor: 'var(--border)', color: 'var(--text)', borderRadius: '0.5rem' }}
+                  style={{ borderColor: 'var(--border)', color: '#f3f4f6', borderRadius: '0.5rem' }}
                 >
                   <option value="15">15</option>
                   <option value="20">20</option>
@@ -1356,7 +1356,7 @@ export default function App() {
         >
           {/* Preset grid */}
           <div>
-            <div className="text-xs mb-1" style={{ color: 'var(--muted)' }}>
+            <div className="text-xs mb-1" style={{ color: '#9ca3af' }}>
               Presets
             </div>
             <div className="grid grid-cols-4 gap-1 mb-3">
@@ -1369,7 +1369,7 @@ export default function App() {
                   style={{
                     borderColor: 'var(--border)',
                     background: 'var(--surface-2)',
-                    color: 'var(--text)',
+                    color: '#f3f4f6',
                   }}
                   onMouseEnter={e => {
                     e.currentTarget.style.background = 'var(--surface)';
@@ -1386,7 +1386,7 @@ export default function App() {
                       e.currentTarget.style.display = 'none';
                     }}
                   />
-                  <span className="text-[10px] leading-none truncate" style={{ color: 'var(--muted)' }}>
+                  <span className="text-[10px] leading-none truncate" style={{ color: '#9ca3af' }}>
                     {p.label}
                   </span>
                 </button>
@@ -1396,7 +1396,7 @@ export default function App() {
 
           {/* Custom Tab Title input */}
           <div>
-            <div className="flex justify-between text-xs mb-1" style={{ color: 'var(--muted)' }}>
+            <div className="flex justify-between text-xs mb-1" style={{ color: '#9ca3af' }}>
               <span>Custom Tab Title</span>
             </div>
             <input
@@ -1405,13 +1405,13 @@ export default function App() {
               onChange={e => setCustomTitle(e.target.value)}
               placeholder="Cloud Browser"
               className="w-full bg-surface-2 border rounded-lg text-xs outline-none"
-              style={{ borderColor: 'var(--border)', color: 'var(--text)', borderRadius: '0.5rem' }}
+              style={{ borderColor: 'var(--border)', color: '#f3f4f6', borderRadius: '0.5rem' }}
             />
           </div>
 
           {/* Custom Favicon URL input */}
           <div>
-            <div className="flex justify-between text-xs mb-1" style={{ color: 'var(--muted)' }}>
+            <div className="flex justify-between text-xs mb-1" style={{ color: '#9ca3af' }}>
               <span>Custom Favicon URL</span>
             </div>
             <input
@@ -1420,7 +1420,7 @@ export default function App() {
               onChange={e => setCustomFavicon(e.target.value)}
               placeholder="https://example.com/favicon.ico"
               className="w-full bg-surface-2 border rounded-lg text-xs outline-none"
-              style={{ borderColor: 'var(--border)', color: 'var(--text)', borderRadius: '0.5rem' }}
+              style={{ borderColor: 'var(--border)', color: '#f3f4f6', borderRadius: '0.5rem' }}
             />
           </div>
 
@@ -1428,13 +1428,13 @@ export default function App() {
           <button
             onClick={resetCloak}
             className="w-full px-3 py-1.5 text-xs border rounded-lg transition-colors cursor-pointer text-red-400"
-            style={{ borderColor: 'var(--border)', borderRadius: '0.5rem' }}
+            style={{ borderColor: 'var(--border)', color: 'var(--muted)', borderRadius: '0.5rem' }}
           >
             <X className="w-5 h-5 stroke-[2.5] mr-2" /> Reset overrides
           </button>
 
           <div className="pt-1 border-t" style={{ borderColor: 'var(--border)' }}>
-            <div className="flex justify-between text-xs mb-2" style={{ color: 'var(--muted)' }}>
+            <div className="flex justify-between text-xs mb-2" style={{ color: '#9ca3af' }}>
               <span>Auto-Cloak</span>
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
@@ -1446,7 +1446,7 @@ export default function App() {
                 <span>On / Off</span>
               </label>
             </div>
-            <div className="flex justify-between text-xs mb-2" style={{ color: 'var(--muted)' }}>
+            <div className="flex justify-between text-xs mb-2" style={{ color: '#9ca3af' }}>
               <span>Anti-Close Protection</span>
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
@@ -1458,7 +1458,7 @@ export default function App() {
                 <span>On / Off</span>
               </label>
             </div>
-            <div className="flex justify-between text-xs mb-2" style={{ color: 'var(--muted)' }}>
+            <div className="flex justify-between text-xs mb-2" style={{ color: '#9ca3af' }}>
               <span>Auto Redirect Tab</span>
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
@@ -1475,21 +1475,21 @@ export default function App() {
               </label>
             </div>
             <div>
-              <div className="flex justify-between text-xs mb-1" style={{ color: 'var(--muted)' }}>
+              <div className="flex justify-between text-xs mb-1" style={{ color: '#9ca3af' }}>
                 <span>Launch Method</span>
               </div>
               <select
                 value={launchMethod}
                 onChange={e => setLaunchMethod(e.target.value as 'about:blank' | 'blob:')}
                 className="w-full bg-surface-2 border rounded-lg text-xs cursor-pointer"
-                style={{ borderColor: 'var(--border)', color: 'var(--text)', borderRadius: '0.5rem' }}
+                style={{ borderColor: 'var(--border)', color: '#f3f4f6', borderRadius: '0.5rem' }}
               >
                 <option value="about:blank">about:blank</option>
                 <option value="blob:">blob:</option>
               </select>
             </div>
             <div>
-              <div className="flex justify-between text-xs mb-1" style={{ color: 'var(--muted)' }}>
+              <div className="flex justify-between text-xs mb-1" style={{ color: '#9ca3af' }}>
                 <span>Cloak Target URL</span>
               </div>
               <input
@@ -1498,7 +1498,7 @@ export default function App() {
                 onChange={e => setCloakTargetUrl(e.target.value)}
                 placeholder="https://google.com"
                 className="w-full bg-surface-2 border rounded-lg text-xs outline-none"
-                style={{ borderColor: 'var(--border)', color: 'var(--text)', borderRadius: '0.5rem' }}
+                style={{ borderColor: 'var(--border)', color: '#f3f4f6', borderRadius: '0.5rem' }}
               />
             </div>
             <button
