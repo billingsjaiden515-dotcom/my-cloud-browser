@@ -116,6 +116,16 @@ const CLOAK_PRESETS: { label: string; title: string; favicon: string }[] = [
     title: 'Google',
     favicon: 'https://www.google.com/favicon.ico',
   },
+  {
+    label: 'ClassLink',
+    title: 'ClassLink',
+    favicon: 'https://www.google.com/s2/favicons?domain=classlink.com&sz=64',
+  },
+  {
+    label: 'VB Knowledge',
+    title: 'Virtual Business',
+    favicon: 'https://www.google.com/s2/favicons?domain=vb.knowledgematters.com&sz=64',
+  },
 ];
 
 // Named window target used by the proxy-style on-load spawn: the hidden anchor
