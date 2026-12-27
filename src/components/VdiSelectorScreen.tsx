@@ -1,0 +1,185 @@
+import React, { useEffect, useState } from 'react';
+
+interface CloakProps {
+  customTitle: string;
+  setCustomTitle: (v: string) => void;
+  customFavicon: string;
+  setCustomFavicon: (v: string) => void;
+  CLOAK_PRESETS: { label: string; title: string; favicon: string }[];
+  applyPreset: (p: { label: string; title: string; favicon: string }) => void;
+}
+
+interface Props {
+  onBack: () => void;
+  onPickOs: (os: { id: string; name: string }) => void;
+  cloakProps: CloakProps;
+}
+
+const OS_LIST = [
+  { id: 'mint', name: 'Linux Mint Cinnamon', subtitle: 'Full desktop • Cinnamon', logo: 'https://www.google.com/s2/favicons?domain=linuxmint.com&sz=128', preview: '/os-previews/mint.png', wallpaper: 'linear-gradient(135deg,#0b3d2e,#1a7a5a,#0f2a1f)' },
+  { id: 'zorin', name: 'Zorin OS', subtitle: 'Full desktop • GNOME-based', logo: 'https://www.google.com/s2/favicons?domain=zorinos.com&sz=128', preview: '/os-previews/zorin.png', wallpaper: 'linear-gradient(135deg,#0a1a4d,#1e40af,#0f172a)' },
+  { id: 'ubuntu', name: 'Ubuntu', subtitle: 'Full desktop • GNOME', logo: 'https://www.google.com/s2/favicons?domain=ubuntu.com&sz=128', preview: '/os-previews/ubuntu.png', wallpaper: 'linear-gradient(135deg,#5a1e0a,#c2410c,#7c2d12)' },
+  { id: 'bazzite', name: 'Bazzite', subtitle: 'Full desktop • Fedora Atomic', logo: 'https://www.google.com/s2/favicons?domain=bazzite.gg&sz=128', preview: '/os-previews/bazzite.png', wallpaper: 'linear-gradient(135deg,#3b0a5a,#9333ea,#1e1b4b)' },
+];
+
+function VdiSelectorScreen({ onBack, onPickOs, cloakProps }: Props) {
+  const { customTitle, setCustomTitle, customFavicon, setCustomFavicon, CLOAK_PRESETS, applyPreset } = cloakProps;
+
+  // Escape key returns to mode-select
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => { if (e.key === 'Escape') onBack(); };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [onBack]);
+
+  const [cloakOpen, setCloakOpen] = useState(false);
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center p-4 gap-6 overflow-y-auto"
+      style={{ background: 'var(--bg)', color: 'var(--text)' }}
+    >
+      {/* Header row */}
+      <header className="w-full flex items-center justify-between px-2 md:px-0">
+        <button onClick={onBack} className="rounded-lg p-2 hover:bg-white/10 transition-colors cursor-pointer" title="Back">←</button>
+        <h1 className="text-lg font-semibold flex-1 text-center">Choose your desktop</h1>
+        <div className="w-8"></div>
+      </header>
+
+      {/* OS tile grid: 4 desktop, 2 tablet, 1 mobile */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 w-full max-w-7xl">
+        {OS_LIST.map(os => (
+          <OsTile key={os.id} os={os} onPickOs={onPickOs} />
+        ))}
+      </div>
+
+      {/* ─── Tab Cloaking (collapsed by default, shared state) ─── */}
+      <div
+        className="w-full max-w-md border rounded-xl overflow-hidden"
+        style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}
+      >
+        <button
+          className="flex items-center justify-between w-full px-4 py-2 cursor-pointer hover:bg-white/5 transition-colors"
+          onClick={() => setCloakOpen(!cloakOpen)}
+          style={{ color: 'var(--text)' }}
+        >
+          <span className="flex items-center gap-2 text-xs font-semibold">🕶 Tab Cloaking</span>
+          <span className="text-[10px]">{cloakOpen ? '▲' : '▼'}</span>
+        </button>
+        {cloakOpen && (
+          <div className="p-4 space-y-3">
+            {/* Preset pills */}
+            <div>
+              <div className="text-[10px] mb-2" style={{ color: 'var(--muted)' }}>Presets</div>
+              <div className="flex flex-wrap gap-1.5">
+                {CLOAK_PRESETS.map(p => (
+                  <button
+                    key={p.label}
+                    onClick={() => applyPreset(p)}
+                    title={p.title}
+                    className="flex items-center gap-1 px-2 py-1 rounded text-[10px] border cursor-pointer transition-colors"
+                    style={{
+                      borderColor: 'var(--border)',
+                      color: '#e5e7eb',
+                      background: customFavicon === p.favicon ? 'rgba(99,102,241,0.2)' : 'transparent',
+                    }}
+                  >
+                    <img src={p.favicon} alt="" className="w-3 h-3 rounded" onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }} />
+                    <span>{p.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Custom Tab Title */}
+            <div>
+              <div className="text-[10px] mb-1" style={{ color: 'var(--muted)' }}>Custom Tab Title</div>
+              <input
+                type="text"
+                value={customTitle}
+                onChange={e => setCustomTitle(e.target.value)}
+                placeholder="Cloud Browser"
+                className="w-full bg-surface-2 border rounded text-xs outline-none"
+                style={{ borderColor: 'var(--border)', color: '#f3f4f6', borderRadius: '0.5rem' }}
+              />
+            </div>
+
+            {/* Custom Favicon URL */}
+            <div>
+              <div className="text-[10px] mb-1" style={{ color: 'var(--muted)' }}>Custom Favicon URL</div>
+              <input
+                type="text"
+                value={customFavicon}
+                onChange={e => setCustomFavicon(e.target.value)}
+                placeholder="https://example.com/favicon.ico"
+                className="w-full bg-surface-2 border rounded text-xs outline-none"
+                style={{ borderColor: 'var(--border)', color: '#f3f4f6', borderRadius: '0.5rem' }}
+              />
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* OsTile defined below */
+
+// Small internal tile component holding its own img-failed state.
+function OsTile({ os, onPickOs }: { os: typeof OS_LIST[number]; onPickOs: Props['onPickOs'] }) {
+  const [imgFailed, setImgFailed] = useState(false);
+
+  return (
+    <div
+      className="group rounded-2xl overflow-hidden border cursor-pointer hover:scale-[1.06] transition-transform duration-300 ease-out border-white/10 hover:border-primary/50"
+      style={{ background: 'var(--surface-2)' }}
+      onClick={() => onPickOs({ id: os.id, name: os.name })}
+    >
+      {/* Layer a) preview area ~16:10 */}
+      <div className="relative w-full aspect-[16/10] overflow-hidden" style={{ background: os.wallpaper }}>
+        {!imgFailed && (
+          <img
+            src={os.preview}
+            alt={os.name}
+            loading="lazy"
+            onError={() => setImgFailed(true)}
+            className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-110"
+          />
+        )}
+        {imgFailed && (
+          <div className="w-full h-full">
+            {/* Top bar strip ~8% */}
+            <div style={{ height: '8%', background: 'rgba(0,0,0,0.5)' }}></div>
+            {/* Bottom dock strip ~10% */}
+            <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '10%', background: 'rgba(0,0,0,0.4)' }}></div>
+            {/* Fake window */}
+            <div
+              style={{
+                position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%,-50%)',
+                width: '44%', height: '34%', background: 'rgba(255,255,255,0.15)',
+                borderRadius: '8px', border: '1px solid rgba(255,255,255,0.2)',
+              }}
+            >
+              <div style={{ height: '14%', background: 'rgba(255,255,255,0.1)', borderTopLeftRadius: '8px', borderTopRightRadius: '8px' }}>
+                <div style={{ margin: '4px', fontSize: '10px', color: 'rgba(255,255,255,0.7)' }}>Fake Window</div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Layer b) logo + name */}
+      <div className="flex items-center gap-2 px-3 py-2">
+        <img src={os.logo} alt="" className="w-8 h-8 object-contain rounded" onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }} />
+        <span className="font-semibold text-white truncate">{os.name}</span>
+      </div>
+
+      {/* Layer c) subtitle */}
+      <div className="px-3 pb-2">
+        <span className="text-slate-400 text-xs">{os.subtitle}</span>
+      </div>
+    </div>
+  );
+}
+
+export default VdiSelectorScreen;

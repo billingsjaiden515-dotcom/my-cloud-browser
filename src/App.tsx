@@ -8,6 +8,13 @@ import { useRemoteBrowser } from '@/hooks/useRemoteBrowser';
 import { BrowserViewport } from '@/components/BrowserViewport';
 import { StatusIndicator } from '@/components/StatusIndicator';
 import { useTheme, type Theme } from '@/contexts/ThemeContext';
+import ModeSelectScreen from '@/components/ModeSelectScreen';
+import VdiSelectorScreen from '@/components/VdiSelectorScreen';
+import VdiLoadingScreen from '@/components/VdiLoadingScreen';
+
+// Top-level view state: mode-select landing -> rbi (remote browser) or
+// vdi-selector (local OS picker) -> vdi-loading.
+type View = 'mode-select' | 'rbi' | 'vdi-selector' | 'vdi-loading';
 
 const THEMES: { value: Theme; label: string; icon: string }[] = [
   { value: 'system', label: 'System', icon: '💻' },
@@ -141,6 +148,8 @@ export default function App() {
   const [urlInput, setUrlInput] = useState('');
   const [immersive, setImmersive] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
+  const [view, setView] = useState<View>('mode-select');
+  const [selectedOs, setSelectedOs] = useState<{ id: string; name: string } | null>(null);
   const [showSettings, setShowSettings] = useState(false);
   const [showError, setShowError] = useState(true);
 
@@ -920,6 +929,8 @@ export default function App() {
       className="flex flex-col h-full"
       style={{ background: 'var(--bg)', color: 'var(--text)' }}
     >
+      {/* RBI UI — hidden via CSS (not unmounted) so WebRTC stream stays alive */}
+      <div style={{ display: view === 'rbi' ? 'block' : 'none' }}>
       {/* ─── Toolbar ──────────────────────────────────────────────────────────── */}
       {!immersive && (
         <div
@@ -939,6 +950,14 @@ export default function App() {
               <span className="text-sm font-semibold hidden sm:block" style={{ color: 'var(--text)' }}>
                 Cloud Browser
               </span>
+              <button
+                onClick={() => setView('mode-select')}
+                title="Back to home"
+                className="p-1.5 rounded-full hover:bg-white/10 transition-colors cursor-pointer"
+                style={{ background: 'transparent' }}
+              >
+                🏠
+              </button>
             </div>
 
             {/* Address bar */}
@@ -1749,6 +1768,27 @@ export default function App() {
             <StatusIndicator state={connectionState} />
           </span>
         </div>
+      )}
+
+      </div>
+
+      {view === 'mode-select' && (
+        <ModeSelectScreen onPickRbi={() => setView('rbi')} onPickVdi={() => setView('vdi-selector')} />
+      )}
+      {view === 'vdi-selector' && (
+        <VdiSelectorScreen
+          onBack={() => setView('mode-select')}
+          onPickOs={(os) => { setSelectedOs(os); setView('vdi-loading'); }}
+          cloakProps={{
+            customTitle, setCustomTitle,
+            customFavicon, setCustomFavicon,
+            CLOAK_PRESETS,
+            applyPreset,
+          }}
+        />
+      )}
+      {view === 'vdi-loading' && (
+        <VdiLoadingScreen osName={selectedOs?.name} onBack={() => setView('vdi-selector')} />
       )}
     </div>
   );
