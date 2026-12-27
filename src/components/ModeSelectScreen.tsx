@@ -6,15 +6,23 @@ interface Props {
 }
 
 const PHRASES = [
-  'How are we browsing today?',
-  "Who's browsing today?",
-  'Choose your mode',
-  'What\'s the move?',
-  'Pick your experience',
+  "How Are We Browsing Today?",
+  "Who's Browsing Today?",
+  "Choose Your Mode.",
+  "What's The Move?",
+  "Pick Your Experience.",
 ];
 
 export default function ModeSelectScreen({ onPickRbi, onPickVdi }: Props) {
+  function getGreeting() {
+    const h = new Date().getHours();
+    if (h >= 5 && h < 12) return 'Good Morning';
+    if (h >= 12 && h < 17) return 'Good Afternoon';
+    return 'Good Evening';
+  }
+
   const [phraseIdx, setPhraseIdx] = useState(() => Math.floor(Math.random() * PHRASES.length));
+  const [greeting, setGreeting] = useState(() => getGreeting());
   const [reducedMotion, setReducedMotion] = useState(
     window.matchMedia('(prefers-reduced-motion: reduce)').matches
   );
@@ -45,6 +53,14 @@ export default function ModeSelectScreen({ onPickRbi, onPickVdi }: Props) {
       style={{ background: 'var(--bg)', color: 'var(--text)' }}
     >
       <div className="min-h-2.6em flex flex-col items-center gap-8">
+        {/* Greeting block */}
+        <div className="flex flex-col items-center gap-1 mb-4">
+          <h2 className="text-2xl md:text-3xl font-semibold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">
+            {greeting} Jaiden
+          </h2>
+          <p className="text-base md:text-lg text-white/80">Welcome Back Jaiden</p>
+        </div>
+
         {/* Rotating phrase heading */}
         <h1 key={phraseIdx} className="text-4xl font-bold tracking-tight">
           {isReduced ? (
