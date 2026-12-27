@@ -23,6 +23,7 @@ export default function ModeSelectScreen({ onPickRbi, onPickVdi }: Props) {
 
   const [phraseIdx, setPhraseIdx] = useState(() => Math.floor(Math.random() * PHRASES.length));
   const [greeting, setGreeting] = useState(() => getGreeting());
+  const [greetingIdx, setGreetingIdx] = useState(0);
   const [name, setName] = useState<string | null>(() => localStorage.getItem('cloudbrowser_name'));
   const [draftName, setDraftName] = useState('');
   const [reducedMotion, setReducedMotion] = useState(
@@ -35,6 +36,17 @@ export default function ModeSelectScreen({ onPickRbi, onPickVdi }: Props) {
       setPhraseIdx((idx) => (idx + 1) % PHRASES.length);
     }, 10000);
     return () => clearInterval(timer);
+  }, [reducedMotion]);
+
+  // Greeting alternation: flip to variant 1 after 5s, then toggle every 10s
+  useEffect(() => {
+    if (reducedMotion) return;
+    const initial = setTimeout(() => setGreetingIdx(1), 5000);
+    const interval = setInterval(() => setGreetingIdx((i) => (i + 1) % 2), 10000);
+    return () => {
+      clearTimeout(initial);
+      clearInterval(interval);
+    };
   }, [reducedMotion]);
 
   useEffect(() => {
@@ -109,26 +121,15 @@ export default function ModeSelectScreen({ onPickRbi, onPickVdi }: Props) {
       style={{ background: 'var(--bg)', color: 'var(--text)' }}
     >
       <div className="min-h-2.6em flex flex-col items-center gap-8">
-        {/* Greeting block */}
-        <div className="flex flex-col items-center gap-1 mb-4">
-          <h2 className="text-2xl md:text-3xl font-semibold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">
-            {greeting} {name}
+        {/* Greeting block (single alternating line) */}
+        <div style={{ minHeight: '2.6em' }} className="flex items-center justify-center mb-4">
+          <h2
+            key={`${greetingIdx}-${name}`}
+            className="text-2xl md:text-3xl font-semibold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]"
+            style={{ animation: 'greetingIn 900ms cubic-bezier(0.22, 1, 0.36, 1) both' }}
+          >
+            {greetingIdx === 0 ? `${greeting} ${name}` : `Welcome Back ${name}`}
           </h2>
-          <p className="text-base md:text-lg text-white/80">Welcome Back {name}</p>
-          <div className="flex items-center gap-3 text-xs text-white/60">
-            <button
-              onClick={handleChangeName}
-              className="hover:text-white underline underline-offset-2"
-            >
-              Not you? Change name
-            </button>
-            <button
-              onClick={handleResetEverything}
-              className="hover:text-white underline underline-offset-2"
-            >
-              Reset everything
-            </button>
-          </div>
         </div>
 
         {/* Rotating phrase heading */}
@@ -154,6 +155,25 @@ export default function ModeSelectScreen({ onPickRbi, onPickVdi }: Props) {
             </span>
           )}
         </h1>
+
+        {/* Footer links (bottom-right corner) */}
+        <div
+          className="fixed bottom-4 right-6 z-20 flex items-center gap-3 text-[11px] text-white/25 transition-colors hover:text-white/70"
+        >
+          <button
+            onClick={handleChangeName}
+            className="hover:underline underline-offset-2"
+          >
+            Not you? Change name
+          </button>
+          <span>·</span>
+          <button
+            onClick={handleResetEverything}
+            className="hover:underline underline-offset-2"
+          >
+            Reset all
+          </button>
+        </div>
 
         {/* Cards row */}
         <div className="flex gap-6 justify-center flex-wrap">
