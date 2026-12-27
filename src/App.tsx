@@ -123,7 +123,7 @@ const CLOAK_PRESETS: { label: string; title: string; favicon: string }[] = [
   },
   {
     label: 'VB Knowledge',
-    title: 'Virtual Business',
+    title: 'KMI Knowledge Matters - Home',
     favicon: 'https://www.google.com/s2/favicons?domain=vb.knowledgematters.com&sz=64',
   },
 ];
