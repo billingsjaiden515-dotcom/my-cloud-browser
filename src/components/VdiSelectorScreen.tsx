@@ -51,8 +51,8 @@ function VdiSelectorScreen({ onBack, onPickOs, cloakProps }: Props) {
 
         {/* OS tile grid: 4 desktop, 2 tablet, 1 mobile */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 w-full max-w-7xl">
-        {OS_LIST.map(os => (
-          <OsTile key={os.id} os={os} onPickOs={onPickOs} />
+        {OS_LIST.map((os, index) => (
+          <OsTile key={os.id} index={index} os={os} onPickOs={onPickOs} />
         ))}
       </div>
       </div>
@@ -130,13 +130,33 @@ function VdiSelectorScreen({ onBack, onPickOs, cloakProps }: Props) {
 /* OsTile defined below */
 
 // Small internal tile component holding its own img-failed state.
-function OsTile({ os, onPickOs }: { os: typeof OS_LIST[number]; onPickOs: Props['onPickOs'] }) {
+function OsTile({ os, index, onPickOs }: { os: typeof OS_LIST[number]; index: number; onPickOs: Props['onPickOs'] }) {
   const [imgFailed, setImgFailed] = useState(false);
+  const [imgLoaded, setImgLoaded] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+
+  useEffect(() => {
+    const mql = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const handler = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
+    mql.addEventListener ? mql.addEventListener('change', handler) : mql.addListener(handler);
+    return () => {
+      mql.removeEventListener ? mql.removeEventListener('change', handler) : mql.removeListener(handler);
+    };
+  }, []);
+
+  const tileStyle = reducedMotion
+    ? {}
+    : {
+        animation: 'tileIn 600ms cubic-bezier(0.22, 1, 0.36, 1) backwards',
+        animationDelay: `${index * 90}ms`,
+      };
 
   return (
     <div
       className="group rounded-2xl overflow-hidden border cursor-pointer hover:scale-[1.06] transition-transform duration-300 ease-out border-white/10 hover:border-primary/50"
-      style={{ background: 'var(--surface-2)' }}
+      style={{ background: 'var(--surface-2)', ...tileStyle }}
       onClick={() => onPickOs({ id: os.id, name: os.name })}
     >
       {/* Layer a) preview area ~16:10 */}
@@ -146,8 +166,10 @@ function OsTile({ os, onPickOs }: { os: typeof OS_LIST[number]; onPickOs: Props[
             src={os.preview}
             alt={os.name}
             loading="lazy"
+            onLoad={() => setImgLoaded(true)}
             onError={() => setImgFailed(true)}
-            className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-110"
+            className="w-full h-full object-cover object-top transition-[opacity,transform] duration-500 group-hover:scale-110"
+            style={{ opacity: imgLoaded ? 1 : 0 }}
           />
         )}
         {imgFailed && (
