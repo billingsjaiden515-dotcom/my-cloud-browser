@@ -39,18 +39,22 @@ function VdiSelectorScreen({ onBack, onPickOs, cloakProps }: Props) {
       className="fixed inset-0 z-50 flex flex-col items-center justify-center p-4 gap-6 overflow-y-auto"
       style={{ background: 'var(--bg)', color: 'var(--text)' }}
     >
-      {/* Header row */}
-      <header className="w-full flex items-center justify-between px-2 md:px-0">
-        <button onClick={onBack} className="rounded-lg p-2 hover:bg-white/10 transition-colors cursor-pointer" title="Back">←</button>
-        <h1 className="text-lg font-semibold flex-1 text-center">Choose your desktop</h1>
-        <div className="w-8"></div>
-      </header>
+      <div className="w-full flex flex-col items-center">
+        {/* Header row */}
+        <div className="w-full px-6">
+          <header className="w-full flex items-center justify-between">
+            <button onClick={onBack} className="rounded-lg p-2 hover:bg-white/10 transition-colors cursor-pointer" title="Back">←</button>
+            <h1 className="text-lg font-semibold flex-1 text-center">Choose your desktop</h1>
+            <div className="w-8"></div>
+          </header>
+        </div>
 
-      {/* OS tile grid: 4 desktop, 2 tablet, 1 mobile */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 w-full max-w-7xl">
+        {/* OS tile grid: 4 desktop, 2 tablet, 1 mobile */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 w-full max-w-7xl">
         {OS_LIST.map(os => (
           <OsTile key={os.id} os={os} onPickOs={onPickOs} />
         ))}
+      </div>
       </div>
 
       {/* ─── Tab Cloaking (collapsed by default, shared state) ─── */}
