@@ -23,6 +23,8 @@ export default function ModeSelectScreen({ onPickRbi, onPickVdi }: Props) {
 
   const [phraseIdx, setPhraseIdx] = useState(() => Math.floor(Math.random() * PHRASES.length));
   const [greeting, setGreeting] = useState(() => getGreeting());
+  const [name, setName] = useState<string | null>(() => localStorage.getItem('cloudbrowser_name'));
+  const [draftName, setDraftName] = useState('');
   const [reducedMotion, setReducedMotion] = useState(
     window.matchMedia('(prefers-reduced-motion: reduce)').matches
   );
@@ -47,6 +49,60 @@ export default function ModeSelectScreen({ onPickRbi, onPickVdi }: Props) {
   const phrase = PHRASES[phraseIdx];
   const isReduced = reducedMotion;
 
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = draftName.trim();
+    if (!trimmed) return;
+    localStorage.setItem('cloudbrowser_name', trimmed);
+    setName(trimmed);
+  };
+
+  const handleChangeName = () => {
+    localStorage.removeItem('cloudbrowser_name');
+    setName(null);
+    setDraftName('');
+  };
+
+  const handleResetEverything = () => {
+    Object.keys(localStorage)
+      .filter(k => k.startsWith('cloudbrowser_'))
+      .forEach(k => localStorage.removeItem(k));
+    setName(null);
+  };
+
+  if (!name) {
+    return (
+      <div
+        className="w-full min-h-screen flex flex-col items-center justify-center text-center"
+        style={{ background: 'var(--bg)', color: 'var(--text)' }}
+      >
+        <div className="max-w-md w-full mx-auto rounded-2xl border p-8">
+          <h2 className="text-2xl md:text-3xl font-semibold text-white">Welcome</h2>
+          <p className="text-white/80">What should we call you?</p>
+          <form onSubmit={handleSubmit} className="mt-6">
+            <input
+              type="text"
+              value={draftName}
+              onChange={e => setDraftName(e.target.value)}
+              placeholder="Your name"
+              autoFocus
+              maxLength={24}
+              className="w-full bg-surface-2 border rounded-lg text-white px-3 py-2"
+              style={{ borderColor: 'var(--border)', color: '#ffffff' }}
+            />
+            <button
+              type="submit"
+              disabled={draftName.trim() === ''}
+              className="w-full bg-blue-600 hover:bg-blue-500 disabled:opacity-50 rounded-lg text-white px-4 py-2 transition-colors mt-3"
+            >
+              Continue
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
       className="w-full min-h-screen flex flex-col items-center justify-center text-center"
@@ -56,9 +112,23 @@ export default function ModeSelectScreen({ onPickRbi, onPickVdi }: Props) {
         {/* Greeting block */}
         <div className="flex flex-col items-center gap-1 mb-4">
           <h2 className="text-2xl md:text-3xl font-semibold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">
-            {greeting} Jaiden
+            {greeting} {name}
           </h2>
-          <p className="text-base md:text-lg text-white/80">Welcome Back Jaiden</p>
+          <p className="text-base md:text-lg text-white/80">Welcome Back {name}</p>
+          <div className="flex items-center gap-3 text-xs text-white/60">
+            <button
+              onClick={handleChangeName}
+              className="hover:text-white underline underline-offset-2"
+            >
+              Not you? Change name
+            </button>
+            <button
+              onClick={handleResetEverything}
+              className="hover:text-white underline underline-offset-2"
+            >
+              Reset everything
+            </button>
+          </div>
         </div>
 
         {/* Rotating phrase heading */}
