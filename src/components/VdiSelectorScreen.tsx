@@ -31,6 +31,9 @@ const OS_LIST = [
 function VdiSelectorScreen({ onBack, onPickOs, cloakProps }: Props) {
   const { customTitle, setCustomTitle, customFavicon, setCustomFavicon, CLOAK_PRESETS, applyPreset } = cloakProps;
 
+  const [cloakOpen, setCloakOpen] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
   // Escape key returns to mode-select
   useEffect(() => {
     const handler = (e: KeyboardEvent) => { if (e.key === 'Escape') onBack(); };
@@ -38,13 +41,49 @@ function VdiSelectorScreen({ onBack, onPickOs, cloakProps }: Props) {
     return () => window.removeEventListener('keydown', handler);
   }, [onBack]);
 
-  const [cloakOpen, setCloakOpen] = useState(false);
+  // Fullscreen state tracking
+  useEffect(() => {
+    const handler = () => setIsFullscreen(!!document.fullscreenElement);
+    document.addEventListener('fullscreenchange', handler);
+    return () => document.removeEventListener('fullscreenchange', handler);
+  }, []);
+
+  const toggleFullscreen = () => {
+    try {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else document.documentElement.requestFullscreen();
+    } catch {}
+  };
 
   return (
     <div
       className="w-full min-h-screen flex flex-col items-center justify-start px-6 pt-8 pb-16 overflow-y-auto"
       style={{ background: 'var(--bg)', color: 'var(--text)' }}
     >
+      {/* Fullscreen toggle (top-right) */}
+      <button
+        onClick={toggleFullscreen}
+        className="fixed top-4 right-4 z-30 rounded-lg border p-2 transition-colors cursor-pointer"
+        aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+        title={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+        style={{ borderColor: 'var(--border)', background: 'var(--surface)', color: 'var(--text)' }}
+      >
+        {isFullscreen ? (
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="block">
+            <path d="M8 3H3a2 2 0 0 0-2 2v3" />
+            <path d="M21 8v3a2 2 0 0 1-2 2h-3" />
+            <path d="M3 21h3a2 2 0 0 0 2-2v-3" />
+            <path d="M16 21h3a2 2 0 0 0 2-2v-3" />
+          </svg>
+        ) : (
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="block">
+            <path d="M15 3h6v6" />
+            <path d="M9 21H3v-6" />
+            <path d="M21 15v6h-6" />
+            <path d="M18 9V3H9" />
+          </svg>
+        )}
+      </button>
       {/* Header row */}
       <div className="w-full max-w-7xl mx-auto mb-8">
         <header className="w-full flex items-center justify-between px-6">

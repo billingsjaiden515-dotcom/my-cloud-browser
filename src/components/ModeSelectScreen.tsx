@@ -31,6 +31,12 @@ export default function ModeSelectScreen({ onPickRbi, onPickVdi }: Props) {
   });
   const [name, setName] = useState<string | null>(() => localStorage.getItem('cloudbrowser_name'));
   const [draftName, setDraftName] = useState('');
+  const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
   const [reducedMotion, setReducedMotion] = useState(
     window.matchMedia('(prefers-reduced-motion: reduce)').matches
   );
@@ -107,6 +113,12 @@ export default function ModeSelectScreen({ onPickRbi, onPickVdi }: Props) {
       className="w-full min-h-screen flex flex-col items-center justify-center text-center"
       style={{ background: 'var(--bg)', color: 'var(--text)' }}
     >
+      {/* Live clock (top-right) */}
+      <div className="fixed top-4 right-6 z-30 text-right pointer-events-none select-none">
+        <div className="text-2xl font-semibold text-white tabular-nums">{now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true })}</div>
+        <div className="text-xs text-white/60 mt-0.5">{now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })}</div>
+      </div>
+
       <div className="min-h-2.6em flex flex-col items-center gap-8">
         {/* Greeting block (single alternating line) */}
         <div style={{ minHeight: '2.6em' }} className="flex items-center justify-center mb-4">
