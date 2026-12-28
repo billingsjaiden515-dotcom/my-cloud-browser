@@ -42,30 +42,28 @@ function VdiSelectorScreen({ onBack, onPickOs, cloakProps }: Props) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center p-4 gap-6 overflow-y-auto"
+      className="w-full min-h-screen flex flex-col items-center justify-start px-6 pt-8 pb-16 overflow-y-auto"
       style={{ background: 'var(--bg)', color: 'var(--text)' }}
     >
-      <div className="w-full flex flex-col items-center">
-        {/* Header row */}
-        <div className="w-full px-6">
-          <header className="w-full flex items-center justify-between">
+      {/* Header row */}
+      <div className="w-full max-w-7xl mx-auto mb-8">
+        <header className="w-full flex items-center justify-between px-6">
             <button onClick={onBack} className="rounded-lg p-2 hover:bg-white/10 transition-colors cursor-pointer" title="Back">←</button>
             <h1 className="text-lg font-semibold flex-1 text-center">Choose your desktop</h1>
             <div className="w-8"></div>
           </header>
         </div>
 
-        {/* OS tile grid: 4 desktop, 2 tablet, 1 mobile */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 w-full max-w-7xl">
+        {/* OS tile grid: 4 per row on desktop, centered last row */}
+        <div className="w-full max-w-7xl mx-auto flex flex-wrap justify-center gap-6">
         {OS_LIST.map((os, index) => (
           <OsTile key={os.id} index={index} os={os} onPickOs={onPickOs} />
         ))}
       </div>
-      </div>
 
       {/* ─── Tab Cloaking (collapsed by default, shared state) ─── */}
       <div
-        className="w-full max-w-md border rounded-xl overflow-hidden"
+        className="w-full max-w-2xl mx-auto mt-8 border rounded-xl overflow-hidden"
         style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}
       >
         <button
@@ -161,7 +159,7 @@ function OsTile({ os, index, onPickOs }: { os: typeof OS_LIST[number]; index: nu
 
   return (
     <div
-      className="group rounded-2xl overflow-hidden border cursor-pointer hover:scale-[1.06] transition-transform duration-300 ease-out border-white/10 hover:border-primary/50"
+      className="group rounded-2xl overflow-hidden border cursor-pointer hover:scale-[1.06] transition-transform duration-300 ease-out border-white/10 hover:border-primary/50 w-[280px] sm:w-[260px]"
       style={{ background: 'var(--surface-2)', ...tileStyle }}
       onClick={() => onPickOs({ id: os.id, name: os.name })}
     >
