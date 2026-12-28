@@ -28,10 +28,6 @@ const FAVICON_DOMAINS: Record<string, string> = {
   helium: 'helium.computer',
 };
 
-// Real Chrome logo URL (Wikimedia) for google-chrome; never the Google "G".
-const CHROME_LOGO_URL = 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Google_Chrome_icon_%28February_2022%29.svg/128px-Google_Chrome_icon_%28February_2022%29.svg.png';
-const CHROME_FALLBACK_URL = 'https://www.gstatic.com/images/branding/product/1x/chrome_64dp.png';
-
 const GLOBE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="2" x2="12" y2="22"/><path d="M4.93 4.93l14.14 14.14"/><path d="M2 12h20"/><path d="M4.93 19.07l14.14-14.14"/></svg>`;
 
 export function BrowserDropdown({ browsers, selected, onSelect }: BrowserDropdownProps) {
@@ -74,8 +70,8 @@ export function BrowserDropdown({ browsers, selected, onSelect }: BrowserDropdow
   }, [open, browsers, highlightedIndex, onSelect, close]);
 
   const getFavicon = (name: string) => {
-    // google-chrome uses a real Chrome logo (not the Google "G" favicon)
-    if (name === 'google-chrome') return CHROME_LOGO_URL;
+    // google-chrome uses the local real Chrome PNG (same as the tab favicon)
+    if (name === 'google-chrome') return '/favicon-chrome.png';
     const domain = FAVICON_DOMAINS[name];
     if (!domain) return GLOBE_SVG;
     return `https://www.google.com/s2/favicons?domain=${domain}&sz=32`;
@@ -94,11 +90,7 @@ export function BrowserDropdown({ browsers, selected, onSelect }: BrowserDropdow
       className="shrink-0 rounded"
       onError={(e) => {
         const el = e.target as HTMLImageElement;
-        if (browserName === 'google-chrome' && el.src !== CHROME_FALLBACK_URL) {
-          el.src = CHROME_FALLBACK_URL;
-        } else {
-          el.src = `data:image/svg+xml;utf8,${encodeURIComponent(GLOBE_SVG)}`;
-        }
+        el.src = `data:image/svg+xml;utf8,${encodeURIComponent(GLOBE_SVG)}`;
       }}
     />
   );

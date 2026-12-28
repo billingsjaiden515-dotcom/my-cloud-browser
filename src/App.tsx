@@ -54,9 +54,6 @@ const BROWSER_META: Record<string, { label: string }> = {
   waterfox: { label: 'Waterfox' },
 };
 
-// Same Chrome icon URL the dropdown list row uses — never the Google "G".
-const CHROME_LOGO_URL = 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Google_Chrome_icon_%28February_2022%29.svg/128px-Google_Chrome_icon_%28February_2022%29.svg.png';
-
 // Audio bitrate mapping for Settings -> Audio -> Sound Quality.
 const AUDIO_BITRATE: Record<'low' | 'medium' | 'high', number> = {
   low: 32000,
@@ -433,7 +430,7 @@ export default function App() {
     // Default/uncloaked branch: favicon follows the selected browser.
     let faviconHref: string;
     if (browserSlug === 'google-chrome') {
-      faviconHref = '/favicon-chrome.svg';
+      faviconHref = '/favicon-chrome.png';
     } else if (browserSlug === 'chromium') {
       faviconHref = '/favicon-chromium.svg';
     } else if (browserSlug === 'edge') {
