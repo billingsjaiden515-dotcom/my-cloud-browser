@@ -1754,6 +1754,7 @@ export default function App() {
           loadingStage={loadingStage}
           selectedBrowser={selectedBrowser}
           browserName={BROWSER_META[selectedBrowser]?.label || selectedBrowser}
+          onStartSession={handleStart}
         />
       </div>
 

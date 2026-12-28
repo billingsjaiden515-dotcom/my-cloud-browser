@@ -24,6 +24,8 @@ interface BrowserViewportProps {
   browserName: string;
   /** Live launch-pad status text from the WebRTC connection states (null = nothing to show). */
   loadingStage: string | null;
+  /** Handler for starting a session (same as the top-right Start button). */
+  onStartSession?: () => void;
 }
 
 // Keys that need to be prevented from triggering browser shortcuts
@@ -46,7 +48,7 @@ const KEY_MAP: Record<string, string> = {
 // Track which modifiers are currently held down
 const MODIFIER_KEYS = new Set(['Control', 'Shift', 'Alt', 'Meta']);
 
-export function BrowserViewport({ api, connectionState, videoRef, immersive, volume, bass, treble, isConnecting, selectedBrowser, browserName, loadingStage }: BrowserViewportProps) {
+export function BrowserViewport({ api, connectionState, videoRef, immersive, volume, bass, treble, isConnecting, selectedBrowser, browserName, loadingStage, onStartSession }: BrowserViewportProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   // ── Rocket launch overlay state (real WebRTC-driven stages) ─────────────
   const [stage, setStage] = useState(0); // 0-5 per TASK 3
@@ -563,24 +565,72 @@ export function BrowserViewport({ api, connectionState, videoRef, immersive, vol
         </div>
       )}
 
-      {/* Overlay for non-connected states */}
-      {!isConnected && (
+      {/* Idle / empty state — shown only when there is no active session (not connecting/connected). */}
+      {connectionState === 'disconnected' && !isConnecting && (
+        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center px-6 pb-16">
+          <div
+            className="max-w-lg w-full rounded-2xl border p-8 text-center"
+            style={{
+              background: 'var(--surface)',
+              borderColor: 'var(--border)',
+              boxShadow: '0 0 32px rgba(14, 165, 233, 0.10)',
+              backdropFilter: 'blur(12px)',
+            }}
+          >
+            {/* Icon */}
+            <svg
+              className="w-14 h-14 text-sky-400/90 mx-auto mb-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <rect x="2" y="3" width="20" height="14" rx="2" />
+              <path d="M8 21h8" />
+              <path d="M12 17v4" />
+            </svg>
+
+            {/* Heading */}
+            <h2 className="text-2xl md:text-3xl font-semibold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)] mb-2">
+              Ready When You Are
+            </h2>
+
+            {/* Subtitle */}
+            <p className="text-slate-300/80 text-base md:text-lg mb-6">
+              Pick a browser above and start a secure, isolated session.
+            </p>
+
+            {/* Selected browser pill */}
+            <span className="inline-block rounded-full border px-3 py-1 text-xs text-sky-300 bg-white/5 mb-6 border-sky-300/20">
+              Selected: {browserName}
+            </span>
+
+            {/* CTA */}
+            <button
+              onClick={onStartSession}
+              disabled={!onStartSession}
+              className="min-w-[220px] w-full rounded-xl py-3 text-xs font-semibold text-white transition-colors hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 mx-auto"
+              style={{
+                background: 'linear-gradient(135deg, #0ea5e9, #2563eb)',
+              }}
+            >
+              <span className="text-sm">🚀</span> Start Session
+            </button>
+
+            {/* Hint */}
+            <p className="text-xs text-white/40 mt-6">
+              Tip: You can switch browsers anytime from the dropdown.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Overlay for reconnecting / failed states */}
+      {!isConnected && connectionState !== 'disconnected' && (
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="text-center space-y-4 px-8">
-            {connectionState === 'disconnected' && (
-              <>
-                <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-surface mb-2">
-                  <svg className="w-8 h-8 text-muted/40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5}>
-                    <rect x="2" y="3" width="20" height="14" rx="2"/>
-                    <path d="M8 21h8M12 17v4"/>
-                  </svg>
-                </div>
-                <p className="text-muted font-medium">No active session</p>
-                <p className="text-xs text-muted/60">
-                  {immersive ? 'Press Esc to show toolbar, then click Start' : 'Click Start Browser to begin'}
-                </p>
-              </>
-            )}
             {connectionState === 'reconnecting' && (
               <>
                 <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary/10 mb-2">
