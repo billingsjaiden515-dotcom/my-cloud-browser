@@ -83,6 +83,26 @@ export function BrowserDropdown({ browsers, selected, onSelect }: BrowserDropdow
 
   const isSelected = (name: string) => name === selected;
 
+  // Shared icon rendering used by BOTH the closed trigger button and the
+  // open list rows, so Chrome always renders the same working logo everywhere.
+  const renderIcon = (browserName: string) => (
+    <img
+      src={getFavicon(browserName)}
+      alt={browserName}
+      width="16"
+      height="16"
+      className="shrink-0 rounded"
+      onError={(e) => {
+        const el = e.target as HTMLImageElement;
+        if (browserName === 'google-chrome' && el.src !== CHROME_FALLBACK_URL) {
+          el.src = CHROME_FALLBACK_URL;
+        } else {
+          el.src = `data:image/svg+xml;utf8,${encodeURIComponent(GLOBE_SVG)}`;
+        }
+      }}
+    />
+  );
+
   return (
     <div className="relative inline-block">
       <button
@@ -97,17 +117,7 @@ export function BrowserDropdown({ browsers, selected, onSelect }: BrowserDropdow
           color: 'var(--text)',
         }}
       >
-        <img
-          src={getFavicon(selected)}
-          alt={selected}
-          width="16"
-          height="16"
-          className="shrink-0 rounded"
-          onError={(e) => {
-            const el = e.target as HTMLImageElement;
-            el.src = `data:image/svg+xml;utf8,${encodeURIComponent(GLOBE_SVG)}`;
-          }}
-        />
+        {renderIcon(selected)}
         <span className="text-xs truncate" style={{ maxWidth: '120px' }}>
           {browsers.find((b) => b.name === selected)?.displayName || selected}
         </span>
@@ -150,14 +160,7 @@ export function BrowserDropdown({ browsers, selected, onSelect }: BrowserDropdow
                   opacity: disabled ? 0.4 : 1,
                 }}
               >
-                <img src={getFavicon(browser.name)} alt="" width="16" height="16" className="shrink-0 rounded" onError={(e) => {
-                  const el = e.target as HTMLImageElement;
-                  if (browser.name === 'google-chrome' && el.src !== CHROME_FALLBACK_URL) {
-                    el.src = CHROME_FALLBACK_URL;
-                  } else {
-                    el.src = `data:image/svg+xml;utf8,${encodeURIComponent(GLOBE_SVG)}`;
-                  }
-                }} />
+                {renderIcon(browser.name)}
                 <span className="flex-1 truncate">{browser.displayName}</span>
                 {!disabled && sel && <span className="text-[10px] text-primary">✓</span>}
               </button>

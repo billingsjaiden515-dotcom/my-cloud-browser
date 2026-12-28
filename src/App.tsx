@@ -54,6 +54,9 @@ const BROWSER_META: Record<string, { label: string }> = {
   waterfox: { label: 'Waterfox' },
 };
 
+// Same Chrome icon URL the dropdown list row uses — never the Google "G".
+const CHROME_LOGO_URL = 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Google_Chrome_icon_%28February_2022%29.svg/128px-Google_Chrome_icon_%28February_2022%29.svg.png';
+
 // Audio bitrate mapping for Settings -> Audio -> Sound Quality.
 const AUDIO_BITRATE: Record<'low' | 'medium' | 'high', number> = {
   low: 32000,
@@ -419,29 +422,34 @@ export default function App() {
       return;
     }
 
-    const name = BROWSER_META[activeBrowser] ? activeBrowser : 'chromium';
-    const meta = BROWSER_META[name];
-
-    // Reuse the <link> from index.html instead of appending a new one on every
-    // change -- repeated appendChild calls accumulate dead link elements, and
-    // browsers may keep using the first one, which would freeze the icon.
-    let link = document.querySelector<HTMLLinkElement>('link[rel~="icon"]');
-    if (!link) {
-      link = document.createElement('link');
-      link.rel = 'icon';
-      document.head.appendChild(link);
+    // Default/uncloaked branch: favicon follows the selected browser.
+    // Chrome uses the same logo URL the dropdown row uses.
+    let faviconUrl: string;
+    if (activeBrowser === 'google-chrome') {
+      faviconUrl = CHROME_LOGO_URL;
+    } else {
+      const name = BROWSER_META[activeBrowser] ? activeBrowser : 'chromium';
+      // Edge uses a favicon.run URL; Vivaldi and Opera ship PNG icons directly;
+      // all others use SVG wrappers from public/favicon-<name>.svg.
+      faviconUrl = name === 'edge'
+        ? 'https://favicon.run/favicon?domain=explore.microsoft.com&sz=32'
+        : (name === 'vivaldi' || name === 'opera')
+          ? `/icons/${name}.png`
+          : `/favicon-${name}.svg`;
     }
+
+    // Remove existing icon links and append a fresh one so the browser
+    // re-fetches the icon on every selection change.
+    document.querySelectorAll('link[rel~="icon"]').forEach((el) => el.remove());
+    const link = document.createElement('link');
+    link.rel = 'icon';
     link.type = 'image/png';
-    // Edge uses a favicon.run URL; Vivaldi and Opera ship PNG icons directly;
-    // all others use SVG wrappers from public/favicon-<name>.svg.
-    const faviconUrl = name === 'edge'
-      ? 'https://favicon.run/favicon?domain=explore.microsoft.com&sz=32'
-      : (name === 'vivaldi' || name === 'opera')
-        ? `/icons/${name}.png`
-        : `/favicon-${name}.svg`;
-    link.href = `${faviconUrl}?v=${faviconVersion}`;
-    document.title = isConnected ? `Cloud Browser (${meta.label})` : 'Cloud Browser';
-  }, [customTitle, customFavicon, activeBrowser, faviconVersion, isConnected]);
+    link.href = `${faviconUrl}${faviconUrl.includes('?') ? '&' : '?'}v=${faviconVersion}`;
+    document.head.appendChild(link);
+
+    const meta = BROWSER_META[activeBrowser];
+    document.title = isConnected ? `Cloud Browser (${meta?.label})` : 'Cloud Browser';
+  }, [customTitle, customFavicon, activeBrowser, faviconVersion, isConnected, selectedBrowser]);
 
   // Reset scroll to top whenever the view changes so new screens aren't
   // clipped by a stale scroll position from the previous view.
