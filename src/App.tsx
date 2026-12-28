@@ -933,9 +933,10 @@ export default function App() {
       {/* RBI UI — hidden via CSS (not unmounted) so WebRTC stream stays alive */}
       <div
           key="rbi"
-          className="w-full h-screen overflow-hidden"
+          className="w-full h-screen overflow-hidden flex flex-col"
           style={{
-            display: view === 'rbi' ? 'block' : 'none',
+            display: view === 'rbi' ? 'flex' : 'none',
+            flexDirection: 'column',
             animation: view === 'rbi' ? 'viewIn 280ms cubic-bezier(0.22, 1, 0.36, 1) both' : 'none',
           }}
         >
@@ -1733,7 +1734,7 @@ export default function App() {
 
       {/* ─── Viewport ─────────────────────────────────────────────────────────── */}
       <div
-        className="flex-1 min-h-0 relative overflow-hidden"
+        className="w-full h-full flex-1 flex flex-col min-h-0 relative overflow-hidden"
         onClick={() => showSettings && setShowSettings(false)}
       >
         <BrowserViewport

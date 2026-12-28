@@ -493,7 +493,7 @@ export function BrowserViewport({ api, connectionState, videoRef, immersive, vol
   return (
     <div
       ref={containerRef}
-      className="w-full h-full flex flex-col min-h-0 bg-black"
+      className="w-full h-full flex-1 flex flex-col min-h-0 bg-black overflow-hidden"
       tabIndex={0}
       onKeyDown={handleKeyDown}
       onKeyUp={handleKeyUp}
@@ -505,7 +505,7 @@ export function BrowserViewport({ api, connectionState, videoRef, immersive, vol
       }}
     >
       {/* Main content area: fills space between nav bar and status bar */}
-      <div className="relative flex-1 min-h-0 w-full overflow-hidden bg-black">
+      <div className="relative flex-1 min-h-0 w-full overflow-hidden bg-black" style={{ minHeight: 'calc(100vh - 100px)' }}>
         <motion.video
         ref={videoRef}
         autoPlay
