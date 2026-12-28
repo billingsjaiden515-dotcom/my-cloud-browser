@@ -493,19 +493,20 @@ export function BrowserViewport({ api, connectionState, videoRef, immersive, vol
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-full bg-gray-950 outline-none flex items-center justify-center"
+      className="w-full h-full flex flex-col min-h-0 bg-black"
       tabIndex={0}
       onKeyDown={handleKeyDown}
       onKeyUp={handleKeyUp}
       style={{
-        // Layout shift protection
         userSelect: 'none',
         WebkitUserSelect: 'none',
         MozUserSelect: 'none',
         touchAction: 'none',
       }}
     >
-      <motion.video
+      {/* Main content area: fills space between nav bar and status bar */}
+      <div className="relative flex-1 min-h-0 w-full overflow-hidden bg-black">
+        <motion.video
         ref={videoRef}
         autoPlay
         playsInline
@@ -514,9 +515,10 @@ export function BrowserViewport({ api, connectionState, videoRef, immersive, vol
         animate={isConnected ? { y: 0, opacity: 1 } : { y: 150, opacity: 0 }}
         transition={{ duration: 0.5, ease: 'easeOut' }}
         style={{
-          display: isConnected ? 'block' : 'none',
+          display: 'block',
           width: '100%',
           height: '100%',
+          opacity: 1,
           cursor: 'default',
           // object-fit cover ensures video exactly fits the container with cropping (no stretching).
           objectFit: 'cover',
@@ -657,6 +659,7 @@ export function BrowserViewport({ api, connectionState, videoRef, immersive, vol
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 }

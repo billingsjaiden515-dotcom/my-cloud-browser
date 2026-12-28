@@ -933,6 +933,7 @@ export default function App() {
       {/* RBI UI — hidden via CSS (not unmounted) so WebRTC stream stays alive */}
       <div
           key="rbi"
+          className="w-full h-screen overflow-hidden"
           style={{
             display: view === 'rbi' ? 'block' : 'none',
             animation: view === 'rbi' ? 'viewIn 280ms cubic-bezier(0.22, 1, 0.36, 1) both' : 'none',

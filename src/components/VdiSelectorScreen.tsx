@@ -57,7 +57,7 @@ function VdiSelectorScreen({ onBack, onPickOs, cloakProps }: Props) {
 
   return (
     <div
-      className="w-full min-h-screen flex flex-col items-center justify-start px-6 pt-8 pb-16 overflow-y-auto"
+      className="w-full h-screen overflow-y-auto flex flex-col items-center justify-start px-6 pt-8 pb-16"
       style={{ background: 'var(--bg)', color: 'var(--text)' }}
     >
       {/* Fullscreen toggle (top-right) */}

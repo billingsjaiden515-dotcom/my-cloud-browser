@@ -79,7 +79,7 @@ export function BrowserDropdown({ browsers, selected, onSelect }: BrowserDropdow
   const isSelected = (name: string) => name === selected;
 
   return (
-    <>
+    <div className="relative inline-block">
       <button
         ref={buttonRef}
         onClick={(e) => { e.stopPropagation(); setOpen((o) => !o); }}
@@ -106,7 +106,7 @@ export function BrowserDropdown({ browsers, selected, onSelect }: BrowserDropdow
           ref={panelRef}
           role="listbox"
           aria-label="Browser selection"
-          className="fixed z-50 w-[240px] rounded-xl border p-1 shadow-xl flex flex-col"
+          className="absolute right-0 top-full mt-2 w-60 z-50 max-h-[70vh] overflow-y-auto rounded-xl border p-1 shadow-xl flex flex-col"
           style={{
             background: 'rgba(15, 23, 42, 0.95)',
             borderColor: 'var(--border)',
@@ -143,7 +143,7 @@ export function BrowserDropdown({ browsers, selected, onSelect }: BrowserDropdow
           })}
         </div>
       )}
-    </>
+    </div>
   );
 }
 
