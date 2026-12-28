@@ -534,10 +534,10 @@ export function BrowserViewport({ api, connectionState, videoRef, immersive, vol
         onContextMenu={handleContextMenu}
       />
       {/* Rocket launch overlay — real WebRTC-driven stages, shown while connecting */}
-      {!launchComplete && (
+      {!launchComplete && (isConnecting || stage > 0 || connectionState === 'connecting') && (
         <div
           className="absolute inset-0 z-40 flex flex-col items-center justify-center pointer-events-none bg-black/70 backdrop-blur-sm"
-          style={{ display: isConnected && stage !== 5 ? 'none' : 'flex' }}
+          style={{ display: 'flex' }}
         >
           <div className="flex flex-col items-center gap-4 text-center">
             {/* Rocket */}
@@ -568,7 +568,7 @@ export function BrowserViewport({ api, connectionState, videoRef, immersive, vol
       )}
 
       {/* Idle / empty state — shown only when there is no active session (not connecting/connected). */}
-      {connectionState === 'disconnected' && !isConnecting && (
+      {connectionState === 'disconnected' && !isConnecting && stage === 0 && (
         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center px-6 pb-16">
           <div
             className="max-w-lg w-full rounded-2xl border p-8 text-center"
@@ -630,7 +630,7 @@ export function BrowserViewport({ api, connectionState, videoRef, immersive, vol
       )}
 
       {/* Overlay for reconnecting / failed states */}
-      {!isConnected && connectionState !== 'disconnected' && (
+      {(connectionState === 'reconnecting' || connectionState === 'failed') && (
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="text-center space-y-4 px-8">
             {connectionState === 'reconnecting' && (
