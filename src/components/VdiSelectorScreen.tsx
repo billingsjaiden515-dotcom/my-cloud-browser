@@ -63,32 +63,37 @@ function VdiSelectorScreen({ onBack, onPickOs, cloakProps }: Props) {
       {/* Fullscreen toggle (top-right) */}
       <button
         onClick={toggleFullscreen}
-        className="fixed top-4 right-4 z-30 rounded-lg border p-2 transition-colors cursor-pointer"
+        className="fixed top-4 right-4 z-30 w-11 h-11 flex items-center justify-center rounded-xl border transition-colors cursor-pointer"
         aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
         title={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
         style={{ borderColor: 'var(--border)', background: 'var(--surface)', color: 'var(--text)' }}
       >
         {isFullscreen ? (
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="block">
-            <path d="M8 3H3a2 2 0 0 0-2 2v3" />
-            <path d="M21 8v3a2 2 0 0 1-2 2h-3" />
-            <path d="M3 21h3a2 2 0 0 0 2-2v-3" />
-            <path d="M16 21h3a2 2 0 0 0 2-2v-3" />
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M8 3v3a2 2 0 0 1-2 2H3" />
+            <path d="M21 8h-3a2 2 0 0 1-2-2V3" />
+            <path d="M3 16h3a2 2 0 0 1 2 2v3" />
+            <path d="M16 21v-3a2 2 0 0 1 2-2h3" />
           </svg>
         ) : (
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="block">
-            <path d="M15 3h6v6" />
-            <path d="M9 21H3v-6" />
-            <path d="M21 15v6h-6" />
-            <path d="M18 9V3H9" />
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3" />
+            <path d="M21 8V5a2 2 0 0 0-2-2h-3" />
+            <path d="M3 16v3a2 2 0 0 0 2 2h3" />
+            <path d="M16 21h3a2 2 0 0 0 2-2v-3" />
           </svg>
         )}
       </button>
       {/* Header row */}
       <div className="w-full max-w-7xl mx-auto mb-8">
         <header className="w-full flex items-center justify-between px-6">
-            <button onClick={onBack} className="rounded-lg p-2 hover:bg-white/10 transition-colors cursor-pointer" title="Back">←</button>
-            <h1 className="text-lg font-semibold flex-1 text-center">Choose your desktop</h1>
+            <button onClick={onBack} className="w-11 h-11 flex items-center justify-center rounded-xl border transition-colors cursor-pointer" title="Back to home" aria-label="Back to home" style={{ borderColor: 'var(--border)', background: 'var(--surface)', color: 'var(--text)' }}>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M19 12H5" />
+                <path d="M12 19l-7-7 7-7" />
+              </svg>
+            </button>
+            <h1 className="text-2xl md:text-3xl font-semibold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)] flex-1 text-center">Choose Your Desktop.</h1>
             <div className="w-8"></div>
           </header>
         </div>
@@ -195,7 +200,7 @@ function OsTile({ os, index, onPickOs }: { os: typeof OS_LIST[number]; index: nu
 
   return (
     <div
-      className="group rounded-2xl overflow-hidden border cursor-pointer hover:scale-[1.06] transition-transform duration-300 ease-out border-white/10 hover:border-primary/50 w-[280px] sm:w-[260px]"
+      className="group rounded-2xl overflow-hidden border cursor-pointer hover:scale-[1.06] transition-transform duration-300 ease-out border-white/10 hover:border-primary/50 w-[280px] sm:w-[260px] os-tile"
       style={{ background: 'var(--surface-2)', ...tileStyle }}
       onClick={() => onPickOs({ id: os.id, name: os.name })}
     >

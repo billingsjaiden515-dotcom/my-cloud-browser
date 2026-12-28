@@ -227,4 +227,11 @@ body {
   60%  { opacity: 1; filter: blur(0); }
   100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
 }
+.os-tile {
+  transition: transform 300ms ease-out, box-shadow 300ms ease-out, border-color 300ms ease-out;
+}
+.os-tile:hover {
+  border-color: rgba(56, 189, 248, 0.8) !important;
+  box-shadow: 0 0 28px rgba(56, 189, 248, 0.5), 0 0 60px rgba(56, 189, 248, 0.22) !important;
+}
 .animate-fadein { animation: fadeIn 0.15s ease; }

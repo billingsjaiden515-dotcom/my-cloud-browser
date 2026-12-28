@@ -115,8 +115,8 @@ export default function ModeSelectScreen({ onPickRbi, onPickVdi }: Props) {
     >
       {/* Live clock (top-right) */}
       <div className="fixed top-4 right-6 z-30 text-right pointer-events-none select-none">
-        <div className="text-2xl font-semibold text-white tabular-nums">{now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true })}</div>
-        <div className="text-xs text-white/60 mt-0.5">{now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })}</div>
+        <div className="text-3xl md:text-4xl font-semibold text-white tabular-nums">{now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true })}</div>
+        <div className="text-sm md:text-base text-white/75 mt-1">{now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })}</div>
       </div>
 
       <div className="min-h-2.6em flex flex-col items-center gap-8">
