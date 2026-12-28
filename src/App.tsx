@@ -12,6 +12,7 @@ import { useTheme, type Theme } from '@/contexts/ThemeContext';
 import ModeSelectScreen from '@/components/ModeSelectScreen';
 import VdiSelectorScreen from '@/components/VdiSelectorScreen';
 import VdiLoadingScreen from '@/components/VdiLoadingScreen';
+import { getBrowserIcon } from '@/lib/browserIcons';
 
 // Top-level view state: mode-select landing -> rbi (remote browser) or
 // vdi-selector (local OS picker) -> vdi-loading.
@@ -394,53 +395,42 @@ export default function App() {
     // default browser auto-logic. When both are empty, fall back to default.
     // (The main tab title is owned by the dedicated customTitle effect above.)
     if (customTitle || customFavicon) {
-      let link = document.querySelector<HTMLLinkElement>('link[rel~="icon"]');
-      if (!link) {
-        link = document.createElement('link');
-        link.rel = 'icon';
-        document.head.appendChild(link);
-      }
+      // Remove any existing icon links, then add a single clean one.
+      document.querySelectorAll('link[rel~="icon"]').forEach(el => el.remove());
+      const link = document.createElement('link');
+      link.rel = 'icon';
       if (customFavicon) {
         link.type = 'image/png';
         link.href = customFavicon;
       } else {
-        // Only the title was overridden; restore the default favicon.
-        const name = BROWSER_META[activeBrowser] ? activeBrowser : 'chromium';
-        // Edge uses a favicon.run URL; Vivaldi and Opera ship PNG icons directly;
-        // all others use SVG wrappers from public/favicon-<name>.svg.
-        const faviconUrl = name === 'edge'
-          ? 'https://favicon.run/favicon?domain=explore.microsoft.com&sz=32'
-          : (name === 'vivaldi' || name === 'opera')
-            ? `/icons/${name}.png`
-            : `/favicon-${name}.svg`;
-        link.type = 'image/png';
-        link.href = `${faviconUrl}?v=${faviconVersion}`;
+        // Only the title was overridden; restore the default favicon via getBrowserIcon.
+        link.href = getBrowserIcon(activeBrowser);
+        if (link.href.startsWith('data:')) {
+          link.type = 'image/svg+xml';
+        } else {
+          link.type = 'image/png';
+          link.href += (link.href.includes('?') ? '&' : '?') + `v=${faviconVersion}`;
+        }
       }
+      document.head.appendChild(link);
       return;
     }
 
-    const name = BROWSER_META[activeBrowser] ? activeBrowser : 'chromium';
-    const meta = BROWSER_META[name];
-
-    // Reuse the <link> from index.html instead of appending a new one on every
-    // change -- repeated appendChild calls accumulate dead link elements, and
-    // browsers may keep using the first one, which would freeze the icon.
-    let link = document.querySelector<HTMLLinkElement>('link[rel~="icon"]');
-    if (!link) {
-      link = document.createElement('link');
-      link.rel = 'icon';
-      document.head.appendChild(link);
+    // Default: use getBrowserIcon so Chrome/Chromium get inline SVG data URIs
+    // (never fail), other browsers use google s2 favicon URLs with fallback.
+    document.querySelectorAll('link[rel~="icon"]').forEach(el => el.remove());
+    const link = document.createElement('link');
+    link.rel = 'icon';
+    link.href = getBrowserIcon(activeBrowser);
+    if (link.href.startsWith('data:')) {
+      link.type = 'image/svg+xml';
+    } else {
+      link.type = 'image/png';
+      link.href += (link.href.includes('?') ? '&' : '?') + `v=${faviconVersion}`;
     }
-    link.type = 'image/png';
-    // Edge uses a favicon.run URL; Vivaldi and Opera ship PNG icons directly;
-    // all others use SVG wrappers from public/favicon-<name>.svg.
-    const faviconUrl = name === 'edge'
-      ? 'https://favicon.run/favicon?domain=explore.microsoft.com&sz=32'
-      : (name === 'vivaldi' || name === 'opera')
-        ? `/icons/${name}.png`
-        : `/favicon-${name}.svg`;
-    link.href = `${faviconUrl}?v=${faviconVersion}`;
-    document.title = isConnected ? `Cloud Browser (${meta.label})` : 'Cloud Browser';
+    document.head.appendChild(link);
+    const meta = BROWSER_META[activeBrowser];
+    document.title = isConnected ? `Cloud Browser (${meta?.label})` : 'Cloud Browser';
   }, [customTitle, customFavicon, activeBrowser, faviconVersion, isConnected]);
 
   // Reset scroll to top whenever the view changes so new screens aren't
