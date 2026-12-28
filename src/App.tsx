@@ -433,7 +433,7 @@ export default function App() {
     // Default/uncloaked branch: favicon follows the selected browser.
     let faviconHref: string;
     if (browserSlug === 'google-chrome') {
-      faviconHref = CHROME_LOGO_URL;
+      faviconHref = '/favicon-chrome.svg';
     } else if (browserSlug === 'chromium') {
       faviconHref = '/favicon-chromium.svg';
     } else if (browserSlug === 'edge') {
