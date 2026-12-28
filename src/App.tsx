@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { useRemoteBrowser } from '@/hooks/useRemoteBrowser';
 import { BrowserViewport } from '@/components/BrowserViewport';
+import { BrowserDropdown } from '@/components/BrowserDropdown';
 import { StatusIndicator } from '@/components/StatusIndicator';
 import { useTheme, type Theme } from '@/contexts/ThemeContext';
 import ModeSelectScreen from '@/components/ModeSelectScreen';
@@ -1022,28 +1023,11 @@ export default function App() {
 
             {/* Browser selector */}
             {!isConnected && (
-              <div className="flex items-center gap-1 shrink-0">
-                <div
-                  className="flex items-center gap-1 rounded-lg border px-2 h-8"
-                  style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}
-                >
-                  <BrowserLogo name={selectedBrowser} size={14} />
-                  <select
-                    value={selectedBrowser}
-                    onChange={e => setSelectedBrowser(e.target.value)}
-                    className="bg-transparent text-xs outline-none pr-1"
-                    style={{ color: 'var(--text)' }}
-                  >
-                    {availableBrowsers.length > 0 ? availableBrowsers.map(b => (
-                      <option key={b.name} value={b.name} disabled={!b.available}>
-                        {b.displayName}{!b.available ? ' (unavailable)' : ''}
-                      </option>
-                    )) : (
-                      <option value="chromium">Chromium</option>
-                    )}
-                  </select>
-                </div>
-              </div>
+              <BrowserDropdown
+                browsers={availableBrowsers}
+                selected={selectedBrowser}
+                onSelect={setSelectedBrowser}
+              />
             )}
 
             {/* Action buttons */}
