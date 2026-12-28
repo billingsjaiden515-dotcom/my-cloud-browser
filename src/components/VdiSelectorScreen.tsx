@@ -62,20 +62,17 @@ function VdiSelectorScreen({ onBack, onPickOs, cloakProps }: Props) {
       </div>
 
       {/* ─── Tab Cloaking (collapsed by default, shared state) ─── */}
-      <div
-        className="w-full max-w-2xl mx-auto mt-8 border rounded-xl overflow-hidden"
-        style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}
-      >
+      <div className="w-full max-w-2xl mx-auto mt-8 mb-8">
         <button
-          className="flex items-center justify-between w-full px-4 py-2 cursor-pointer hover:bg-white/5 transition-colors"
+          className="flex items-center justify-between w-full px-4 py-2 rounded-xl border cursor-pointer hover:bg-white/5 transition-colors"
           onClick={() => setCloakOpen(!cloakOpen)}
-          style={{ color: 'var(--text)' }}
+          style={{ borderColor: 'var(--border)', background: 'var(--surface)', color: 'var(--text)' }}
         >
           <span className="flex items-center gap-2 text-xs font-semibold">🕶 Tab Cloaking</span>
           <span className="text-[10px]">{cloakOpen ? '▲' : '▼'}</span>
         </button>
         {cloakOpen && (
-          <div className="p-4 space-y-3">
+          <div className="p-4 space-y-3 border-t border-border/50">
             {/* Preset pills */}
             <div>
               <div className="text-[10px] mb-2" style={{ color: 'var(--muted)' }}>Presets</div>
