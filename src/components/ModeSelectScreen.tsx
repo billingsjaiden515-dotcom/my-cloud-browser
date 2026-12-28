@@ -23,7 +23,12 @@ export default function ModeSelectScreen({ onPickRbi, onPickVdi }: Props) {
 
   const [phraseIdx, setPhraseIdx] = useState(() => Math.floor(Math.random() * PHRASES.length));
   const [greeting, setGreeting] = useState(() => getGreeting());
-  const [greetingIdx, setGreetingIdx] = useState(0);
+  const [greetingIdx] = useState<number>(() => {
+    const prev = sessionStorage.getItem('cloudbrowser_greeting_variant');
+    const next = prev === '1' ? 0 : 1;
+    sessionStorage.setItem('cloudbrowser_greeting_variant', String(next));
+    return next;
+  });
   const [name, setName] = useState<string | null>(() => localStorage.getItem('cloudbrowser_name'));
   const [draftName, setDraftName] = useState('');
   const [reducedMotion, setReducedMotion] = useState(
@@ -36,17 +41,6 @@ export default function ModeSelectScreen({ onPickRbi, onPickVdi }: Props) {
       setPhraseIdx((idx) => (idx + 1) % PHRASES.length);
     }, 10000);
     return () => clearInterval(timer);
-  }, [reducedMotion]);
-
-  // Greeting alternation: flip to variant 1 after 5s, then toggle every 10s
-  useEffect(() => {
-    if (reducedMotion) return;
-    const initial = setTimeout(() => setGreetingIdx(1), 5000);
-    const interval = setInterval(() => setGreetingIdx((i) => (i + 1) % 2), 10000);
-    return () => {
-      clearTimeout(initial);
-      clearInterval(interval);
-    };
   }, [reducedMotion]);
 
   useEffect(() => {
@@ -73,13 +67,6 @@ export default function ModeSelectScreen({ onPickRbi, onPickVdi }: Props) {
     localStorage.removeItem('cloudbrowser_name');
     setName(null);
     setDraftName('');
-  };
-
-  const handleResetEverything = () => {
-    Object.keys(localStorage)
-      .filter(k => k.startsWith('cloudbrowser_'))
-      .forEach(k => localStorage.removeItem(k));
-    setName(null);
   };
 
   if (!name) {
@@ -165,13 +152,6 @@ export default function ModeSelectScreen({ onPickRbi, onPickVdi }: Props) {
             className="hover:underline underline-offset-2"
           >
             Not you? Change name
-          </button>
-          <span>·</span>
-          <button
-            onClick={handleResetEverything}
-            className="hover:underline underline-offset-2"
-          >
-            Reset all
           </button>
         </div>
 
