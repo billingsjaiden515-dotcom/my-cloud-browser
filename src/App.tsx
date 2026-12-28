@@ -948,7 +948,7 @@ export default function App() {
         >
           {/* Top bar: logo + controls + status */}
           <div
-            className="flex items-center gap-2 px-3 h-[52px]"
+            className="relative z-50 flex items-center gap-2 px-3 h-[52px]"
             style={{ animation: view === 'rbi' ? 'navSlideDown 240ms cubic-bezier(0.22, 1, 0.36, 1) both' : 'none' }}
           >
             {/* Logo */}
