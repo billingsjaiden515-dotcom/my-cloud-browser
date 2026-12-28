@@ -373,7 +373,8 @@ export default function App() {
   // resolve through the single generic link below, so no per-browser branch
   // is needed. (BROWSER_META keys: chromium, firefox, brave, vivaldi, opera.)
 
-  const activeBrowser: string = isConnected ? (runningBrowser ?? selectedBrowser) : selectedBrowser;
+  const activeBrowserRaw = (isConnected ? (runningBrowser ?? selectedBrowser) : selectedBrowser) as string | { name?: string };
+  const browserSlug = typeof activeBrowserRaw === 'string' ? activeBrowserRaw : (activeBrowserRaw?.name ?? '');
   // Cache-busted favicon swap: Chrome caches favicons by URL string, so a raw
   // /favicon-<name>.svg href would stick on the first dropdown selection. A
   // page-wide version counter bumps on every change so each swap is a unique
@@ -381,7 +382,7 @@ export default function App() {
   const [faviconVersion, setFaviconVersion] = useState(0);
   useEffect(() => {
     setFaviconVersion((v) => v + 1);
-  }, [activeBrowser, isConnected]);
+  }, [browserSlug, isConnected]);
 
   // Main tab title follows the Custom Tab Title value: preset clicks store the
   // preset's long title, manual edits store the typed text, and clearing it
@@ -393,6 +394,13 @@ export default function App() {
   }, [customTitle]);
 
   useEffect(() => {
+    console.log('[favicon]', {
+      browserSlug,
+      isChrome: browserSlug === 'google-chrome',
+      customFavicon,
+      applied: customFavicon ? customFavicon : '(default)',
+    });
+
     // Tab Cloak overrides: custom title/favicon take precedence over the
     // default browser auto-logic. When both are empty, fall back to default.
     // (The main tab title is owned by the dedicated customTitle effect above.)
@@ -408,7 +416,7 @@ export default function App() {
         link.href = customFavicon;
       } else {
         // Only the title was overridden; restore the default favicon.
-        const name = BROWSER_META[activeBrowser] ? activeBrowser : 'chromium';
+        const name = BROWSER_META[browserSlug] ? browserSlug : 'chromium';
         // Edge uses a favicon.run URL; Vivaldi and Opera ship PNG icons directly;
         // all others use SVG wrappers from public/favicon-<name>.svg.
         const faviconUrl = name === 'edge'
@@ -423,33 +431,33 @@ export default function App() {
     }
 
     // Default/uncloaked branch: favicon follows the selected browser.
-    // Chrome uses the same logo URL the dropdown row uses.
-    let faviconUrl: string;
-    if (activeBrowser === 'google-chrome') {
-      faviconUrl = CHROME_LOGO_URL;
+    let faviconHref: string;
+    if (browserSlug === 'google-chrome') {
+      faviconHref = CHROME_LOGO_URL;
+    } else if (browserSlug === 'chromium') {
+      faviconHref = '/favicon-chromium.svg';
+    } else if (browserSlug === 'edge') {
+      faviconHref = 'https://favicon.run/favicon?domain=explore.microsoft.com&sz=32';
+    } else if (browserSlug === 'vivaldi' || browserSlug === 'opera') {
+      faviconHref = `/icons/${browserSlug}.png`;
+    } else if (browserSlug) {
+      faviconHref = `/favicon-${browserSlug}.svg`;
     } else {
-      const name = BROWSER_META[activeBrowser] ? activeBrowser : 'chromium';
-      // Edge uses a favicon.run URL; Vivaldi and Opera ship PNG icons directly;
-      // all others use SVG wrappers from public/favicon-<name>.svg.
-      faviconUrl = name === 'edge'
-        ? 'https://favicon.run/favicon?domain=explore.microsoft.com&sz=32'
-        : (name === 'vivaldi' || name === 'opera')
-          ? `/icons/${name}.png`
-          : `/favicon-${name}.svg`;
+      faviconHref = '/favicon.ico';
     }
 
     // Remove existing icon links and append a fresh one so the browser
     // re-fetches the icon on every selection change.
-    document.querySelectorAll('link[rel~="icon"]').forEach((el) => el.remove());
+    document.querySelectorAll('link[rel~="icon"], link[rel~="shortcut icon"]').forEach((el) => el.remove());
     const link = document.createElement('link');
     link.rel = 'icon';
     link.type = 'image/png';
-    link.href = `${faviconUrl}${faviconUrl.includes('?') ? '&' : '?'}v=${faviconVersion}`;
+    link.href = `${faviconHref}${faviconHref.includes('?') ? '&' : '?'}v=${faviconVersion}`;
     document.head.appendChild(link);
 
-    const meta = BROWSER_META[activeBrowser];
+    const meta = BROWSER_META[browserSlug];
     document.title = isConnected ? `Cloud Browser (${meta?.label})` : 'Cloud Browser';
-  }, [customTitle, customFavicon, activeBrowser, faviconVersion, isConnected, selectedBrowser]);
+  }, [customTitle, customFavicon, browserSlug, faviconVersion, isConnected, selectedBrowser]);
 
   // Reset scroll to top whenever the view changes so new screens aren't
   // clipped by a stale scroll position from the previous view.
@@ -1609,7 +1617,7 @@ export default function App() {
           <div className="space-y-2" style={{ display: telemetryTab === 'specs' ? 'block' : 'none' }}>
             <div className="flex justify-between text-xs gap-3">
               <span style={{ color: 'var(--muted)' }}>Active Browser</span>
-              <span>{BROWSER_META[activeBrowser]?.label ?? activeBrowser}</span>
+              <span>{BROWSER_META[browserSlug]?.label ?? browserSlug}</span>
             </div>
             <div className="flex justify-between text-xs">
               <span style={{ color: 'var(--muted)' }}>Current Encoder</span>
