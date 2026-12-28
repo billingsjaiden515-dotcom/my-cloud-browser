@@ -20,6 +20,12 @@ const OS_LIST = [
   { id: 'zorin', name: 'Zorin OS', subtitle: 'Full desktop • GNOME-based', logo: 'https://www.google.com/s2/favicons?domain=zorinos.com&sz=128', preview: '/os-previews/zorin.png', wallpaper: 'linear-gradient(135deg,#0a1a4d,#1e40af,#0f172a)' },
   { id: 'ubuntu', name: 'Ubuntu', subtitle: 'Full desktop • GNOME', logo: 'https://www.google.com/s2/favicons?domain=ubuntu.com&sz=128', preview: '/os-previews/ubuntu.png', wallpaper: 'linear-gradient(135deg,#5a1e0a,#c2410c,#7c2d12)' },
   { id: 'bazzite', name: 'Bazzite', subtitle: 'Full desktop • Fedora Atomic', logo: 'https://www.google.com/s2/favicons?domain=bazzite.gg&sz=128', preview: '/os-previews/bazzite.png', wallpaper: 'linear-gradient(135deg,#3b0a5a,#9333ea,#1e1b4b)' },
+  { id: 'fedora', name: 'Fedora Workstation', subtitle: 'Full desktop • GNOME', logo: 'https://www.google.com/s2/favicons?domain=fedoraproject.org&sz=128', preview: '/os-previews/fedora.png', wallpaper: 'linear-gradient(135deg,#0a1a4d,#1e40af,#0f172a)' },
+  { id: 'popos', name: 'Pop!_OS', subtitle: 'Full desktop • COSMIC', logo: 'https://www.google.com/s2/favicons?domain=system76.com&sz=128', preview: '/os-previews/popos.png', wallpaper: 'linear-gradient(135deg,#0b3d2e,#1a7a5a,#0f2a1f)' },
+  { id: 'cachyos', name: 'CachyOS', subtitle: 'Full desktop • Optimized Arch', logo: 'https://www.google.com/s2/favicons?domain=cachyos.org&sz=128', preview: '/os-previews/cachyos.png', wallpaper: 'linear-gradient(135deg,#3b0a5a,#9333ea,#1e1b4b)' },
+  { id: 'garuda', name: 'Garuda Linux', subtitle: 'Full desktop • Cyberpunk KDE', logo: 'https://www.google.com/s2/favicons?domain=garudalinux.org&sz=128', preview: '/os-previews/garuda.png', wallpaper: 'linear-gradient(135deg,#5a1e0a,#c2410c,#7c2d12)' },
+  { id: 'nobara', name: 'Nobara', subtitle: 'Full desktop • Gaming Fedora', logo: 'https://www.google.com/s2/favicons?domain=nobaraproject.org&sz=128', preview: '/os-previews/nobara.png', wallpaper: 'linear-gradient(135deg,#4a0a1a,#be123c,#1e1b4b)' },
+  { id: 'kali', name: 'Kali Linux', subtitle: 'Full desktop • Security', logo: 'https://www.google.com/s2/favicons?domain=kali.org&sz=128', preview: '/os-previews/kali.png', wallpaper: 'linear-gradient(135deg,#0f172a,#0ea5e9,#111827)' },
 ];
 
 function VdiSelectorScreen({ onBack, onPickOs, cloakProps }: Props) {
