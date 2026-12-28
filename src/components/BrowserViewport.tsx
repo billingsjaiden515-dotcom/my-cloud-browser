@@ -74,14 +74,44 @@ export function BrowserViewport({ api, connectionState, videoRef, immersive, vol
     video.addEventListener('canplay', check);
     video.addEventListener('playing', check);
     video.addEventListener('loadedmetadata', check);
+    video.addEventListener('resize', check);
     check();
     return () => {
       video.removeEventListener('loadeddata', check);
       video.removeEventListener('canplay', check);
       video.removeEventListener('playing', check);
       video.removeEventListener('loadedmetadata', check);
+      video.removeEventListener('resize', check);
     };
   }, [videoRef]);
+
+  // Poll for video readiness while connected + safety timeout (never stuck at stage 4)
+  useEffect(() => {
+    let pollTimer: ReturnType<typeof setInterval> | null = null;
+    let safetyTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const runPoll = () => {
+      const v = videoRef.current;
+      if (v && (v.videoWidth > 0 || v.readyState >= 2)) {
+        setVideoReady(true);
+        if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+      }
+    };
+
+    if (isConnected && !videoReady) {
+      pollTimer = setInterval(runPoll, 100);
+      // Safety: force videoReady after 3s connected so stage 5 always triggers
+      safetyTimer = setTimeout(() => {
+        setVideoReady(true);
+        if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+      }, 3000);
+    }
+
+    return () => {
+      if (pollTimer) clearInterval(pollTimer);
+      if (safetyTimer) clearTimeout(safetyTimer);
+    };
+  }, [isConnected, videoReady]);
 
   // Real WebRTC state tracking → stage advancement (no faked timers)
   useEffect(() => {
@@ -148,6 +178,30 @@ export function BrowserViewport({ api, connectionState, videoRef, immersive, vol
     setLaunchComplete(false);
     setVideoReady(false);
   }, [browserName]);
+
+  // Full state reset on session end (disconnect / closed / failed / disconnected)
+  // Ensures stage=0, launchComplete=false, videoReady=false so the idle card
+  // returns and the rocket overlay never stays visible when idle.
+  const prevConn = useRef<ConnectionState | null>(null);
+  useEffect(() => {
+    const prev = prevConn.current;
+    prevConn.current = connectionState;
+
+    const endedStates = ['disconnected', 'closed', 'failed'];
+    const wasActive = prev && !endedStates.includes(prev);
+    const isEnded = endedStates.includes(connectionState);
+
+    if (wasActive && isEnded) {
+      setStage(0);
+      setLaunchComplete(false);
+      setVideoReady(false);
+      // Release the video stream so it doesn't hold memory / keep decoding
+      const v = videoRef.current;
+      if (v) {
+        v.srcObject = null;
+      }
+    }
+  }, [connectionState, videoRef]);
 
   // Map stage number to display text (TASK 3)
   const stageText = () => {
@@ -463,8 +517,9 @@ export function BrowserViewport({ api, connectionState, videoRef, immersive, vol
     return () => { dc.onmessage = null; };
   }, [videoRef, api.dataChannelRef]);
 
-  // Disconnect cleanup: release mouse buttons, clear modifiers, and close the
-  // AudioContext so a fresh graph (and default levels) rebuild on reconnect.
+  // Disconnect cleanup: release mouse buttons, clear modifiers, close the
+  // AudioContext, close the RTCPeerConnection and stop all tracks so nothing
+  // keeps decoding / holding memory after the session ends.
   useEffect(() => {
     if (!isConnected) {
       if (dragRef.current) {
@@ -482,6 +537,16 @@ export function BrowserViewport({ api, connectionState, videoRef, immersive, vol
       trebleRef.current = null;
       gainRef.current = null;
       graphBuiltRef.current = false;
+
+      // Close the PeerConnection and stop all remote tracks
+      const pc = api.pcRef?.current;
+      if (pc) {
+        try {
+          pc.getSenders().forEach(s => { try { s.track?.stop(); } catch {} });
+          pc.getReceivers().forEach(r => { try { r.track?.stop(); } catch {} });
+          pc.close();
+        } catch { /* best-effort */ }
+      }
     }
   }, [isConnected, api]);
 

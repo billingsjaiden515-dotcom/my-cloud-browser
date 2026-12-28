@@ -437,6 +437,12 @@ export default function App() {
     document.title = isConnected ? `Cloud Browser (${meta.label})` : 'Cloud Browser';
   }, [customTitle, customFavicon, activeBrowser, faviconVersion, isConnected]);
 
+  // Reset scroll to top whenever the view changes so new screens aren't
+  // clipped by a stale scroll position from the previous view.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [view]);
+
   // Escape key to exit immersive
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {

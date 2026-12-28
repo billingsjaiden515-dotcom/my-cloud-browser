@@ -8,7 +8,7 @@ interface Props {
 export default function VdiLoadingScreen({ osName, onBack }: Props) {
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      className="fixed inset-0 z-40 w-full h-screen overflow-y-auto flex items-center justify-center p-6"
       style={{ background: 'var(--bg)', color: 'var(--text)' }}
     >
       <div
