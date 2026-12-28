@@ -55,6 +55,7 @@ export function BrowserViewport({ api, connectionState, videoRef, immersive, vol
   const [videoReady, setVideoReady] = useState(false);
   const [isReducedMotion, setIsReducedMotion] = useState(false);
   const isConnected = connectionState === 'connected';
+  const connectedSince = useRef<number | null>(null);
 
   // Reduced motion detection
   useEffect(() => {
@@ -65,110 +66,86 @@ export function BrowserViewport({ api, connectionState, videoRef, immersive, vol
     return () => mq.removeEventListener('change', handler);
   }, []);
 
-  // Video ready-state tracking (first frame)
+  // UNIFIED POLLING LOOP — reads live WebRTC + video state every 200ms
+  // and derives the rocket stage. Replaces event-listener-only tracking so
+  // the overlay never gets stuck when events fire before listeners attach.
   useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-    const check = () => setVideoReady(video.readyState >= 2 && video.videoWidth > 0);
-    video.addEventListener('loadeddata', check);
-    video.addEventListener('canplay', check);
-    video.addEventListener('playing', check);
-    video.addEventListener('loadedmetadata', check);
-    video.addEventListener('resize', check);
-    check();
-    return () => {
-      video.removeEventListener('loadeddata', check);
-      video.removeEventListener('canplay', check);
-      video.removeEventListener('playing', check);
-      video.removeEventListener('loadedmetadata', check);
-      video.removeEventListener('resize', check);
-    };
-  }, [videoRef]);
+    let timer: ReturnType<typeof setInterval> | null = null;
 
-  // Poll for video readiness while connected + safety timeout (never stuck at stage 4)
-  useEffect(() => {
-    let pollTimer: ReturnType<typeof setInterval> | null = null;
-    let safetyTimer: ReturnType<typeof setTimeout> | null = null;
-
-    const runPoll = () => {
-      const v = videoRef.current;
-      if (v && (v.videoWidth > 0 || v.readyState >= 2)) {
-        setVideoReady(true);
-        if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
-      }
-    };
-
-    if (isConnected && !videoReady) {
-      pollTimer = setInterval(runPoll, 100);
-      // Safety: force videoReady after 3s connected so stage 5 always triggers
-      safetyTimer = setTimeout(() => {
-        setVideoReady(true);
-        if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
-      }, 3000);
-    }
-
-    return () => {
-      if (pollTimer) clearInterval(pollTimer);
-      if (safetyTimer) clearTimeout(safetyTimer);
-    };
-  }, [isConnected, videoReady]);
-
-  // Real WebRTC state tracking → stage advancement (no faked timers)
-  useEffect(() => {
-    let pollTimer: ReturnType<typeof setInterval> | null = null;
-
-    const run = () => {
+    const tick = () => {
       const pc = api.pcRef?.current;
-      if (!pc) {
-        pollTimer = setInterval(run, 100);
-        return;
+      const v = videoRef.current;
+      const conn = pc?.connectionState;
+      const ice = pc?.iceConnectionState;
+      const iceGath = pc?.iceGatheringState;
+      const sig = pc?.signalingState;
+      const hasRemoteDesc = pc ? pc.remoteDescription !== null : false;
+      const ready = v ? v.videoWidth > 0 && v.readyState >= 2 : false;
+
+      if (ready !== videoReady) {
+        setVideoReady(ready);
       }
-      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
 
-      const derive = () => {
-        const conn = pc.connectionState;
-        const ice = pc.iceConnectionState;
-        const gathering = pc.iceGatheringState;
-        const signaling = pc.signalingState;
+      let next: number;
+      if (!pc || sig === 'closed' || !hasRemoteDesc) {
+        next = 0;
+      } else if (!hasRemoteDesc) {
+        next = 1;
+      } else if (iceGath === 'gathering' && ice !== 'connected' && ice !== 'completed' && conn !== 'connected') {
+        next = 2;
+      } else if (ice === 'checking' || conn === 'connecting') {
+        next = 3;
+      } else if ((conn === 'connected' || ice === 'connected' || ice === 'completed') && !ready) {
+        next = 4;
+      } else if ((conn === 'connected' || ice === 'connected' || ice === 'completed') && ready) {
+        next = 5;
+      } else {
+        next = 0;
+      }
 
-        if (videoReady && (conn === 'connected' || ice === 'connected' || ice === 'completed')) {
-          setStage(5);
-        } else if (conn === 'connected' || ice === 'connected' || ice === 'completed') {
-          setStage(4);
-        } else if (ice === 'checking') {
-          setStage(3);
-        } else if (gathering === 'gathering') {
-          setStage(2);
-        } else if (signaling !== 'stable' || conn === 'connecting') {
-          setStage(1);
-        } else {
-          setStage(0);
-        }
-      };
-
-      derive();
-      pc.addEventListener('connectionstatechange', derive);
-      pc.addEventListener('iceconnectionstatechange', derive);
-      pc.addEventListener('icegatheringstatechange', derive);
-      pc.addEventListener('signalingstatechange', derive);
-
-      return () => {
-        pc.removeEventListener('connectionstatechange', derive);
-        pc.removeEventListener('iceconnectionstatechange', derive);
-        pc.removeEventListener('icegatheringstatechange', derive);
-        pc.removeEventListener('signalingstatechange', derive);
-        if (pollTimer) clearInterval(pollTimer);
-      };
+      if (next !== stage) setStage(next);
     };
 
-    run();
-  }, [api.pcRef, videoReady]);
+    timer = setInterval(tick, 200);
+    return () => { if (timer) clearInterval(timer); };
+  }, [api.pcRef, videoReady, stage]);
+
+  // Safety net: if connected > 4s and stage < 5, force-advance to stage 5
+  useEffect(() => {
+    if (isConnected && stage < 5) {
+      if (connectedSince.current === null) connectedSince.current = Date.now();
+      else if (Date.now() - connectedSince.current > 4000) {
+        setStage(5);
+      }
+    } else {
+      connectedSince.current = null;
+    }
+  }, [isConnected, stage]);
+
+  // Safety timeout: if stage 5 hasn't triggered after 5s connected, force-hide overlay
+  useEffect(() => {
+    let t: ReturnType<typeof setTimeout> | null = null;
+    if (isConnected && stage < 5) {
+      t = setTimeout(() => {
+        setLaunchComplete(true);
+      }, 5000);
+    }
+    return () => { if (t) clearTimeout(t); };
+  }, [isConnected, stage]);
 
   // Stage 5 takeoff → hold ~1000ms then mark launch complete (hides overlay)
   const [launchComplete, setLaunchComplete] = useState(false);
   useEffect(() => {
     if (stage !== 5) { setLaunchComplete(false); return; }
-    const t = setTimeout(() => setLaunchComplete(true), 1000);
+    const t = setTimeout(() => {
+      setLaunchComplete(true);
+      console.log('[Rocket] overlay hidden at', {
+        stage,
+        conn: api.pcRef?.current?.connectionState,
+        ice: api.pcRef?.current?.iceConnectionState,
+        videoReady,
+      });
+    }, 1000);
     return () => clearTimeout(t);
   }, [stage]);
 
@@ -177,6 +154,7 @@ export function BrowserViewport({ api, connectionState, videoRef, immersive, vol
     setStage(0);
     setLaunchComplete(false);
     setVideoReady(false);
+    connectedSince.current = null;
   }, [browserName]);
 
   // Full state reset on session end (disconnect / closed / failed / disconnected)
@@ -195,6 +173,7 @@ export function BrowserViewport({ api, connectionState, videoRef, immersive, vol
       setStage(0);
       setLaunchComplete(false);
       setVideoReady(false);
+      connectedSince.current = null;
       // Release the video stream so it doesn't hold memory / keep decoding
       const v = videoRef.current;
       if (v) {
