@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { RemoteBrowserApi, ConnectionState } from '@/hooks/useRemoteBrowser';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -20,6 +20,8 @@ interface BrowserViewportProps {
   isConnecting: boolean;
   /** Browser chosen in the header dropdown — shown in the launch messages. */
   selectedBrowser: string;
+  /** Human-readable browser name shown in Stage 5 ("Launching X!"). */
+  browserName: string;
   /** Live launch-pad status text from the WebRTC connection states (null = nothing to show). */
   loadingStage: string | null;
 }
@@ -44,9 +46,119 @@ const KEY_MAP: Record<string, string> = {
 // Track which modifiers are currently held down
 const MODIFIER_KEYS = new Set(['Control', 'Shift', 'Alt', 'Meta']);
 
-export function BrowserViewport({ api, connectionState, videoRef, immersive, volume, bass, treble, isConnecting, selectedBrowser, loadingStage }: BrowserViewportProps) {
+export function BrowserViewport({ api, connectionState, videoRef, immersive, volume, bass, treble, isConnecting, selectedBrowser, browserName, loadingStage }: BrowserViewportProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  // ── Rocket launch overlay state (real WebRTC-driven stages) ─────────────
+  const [stage, setStage] = useState(0); // 0-5 per TASK 3
+  const [videoReady, setVideoReady] = useState(false);
+  const [isReducedMotion, setIsReducedMotion] = useState(false);
   const isConnected = connectionState === 'connected';
+
+  // Reduced motion detection
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setIsReducedMotion(mq.matches);
+    const handler = () => setIsReducedMotion(mq.matches);
+    mq.addEventListener('change', handler);
+    return () => mq.removeEventListener('change', handler);
+  }, []);
+
+  // Video ready-state tracking (first frame)
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    const check = () => setVideoReady(video.readyState >= 2 && video.videoWidth > 0);
+    video.addEventListener('loadeddata', check);
+    video.addEventListener('canplay', check);
+    video.addEventListener('playing', check);
+    video.addEventListener('loadedmetadata', check);
+    check();
+    return () => {
+      video.removeEventListener('loadeddata', check);
+      video.removeEventListener('canplay', check);
+      video.removeEventListener('playing', check);
+      video.removeEventListener('loadedmetadata', check);
+    };
+  }, [videoRef]);
+
+  // Real WebRTC state tracking → stage advancement (no faked timers)
+  useEffect(() => {
+    let pollTimer: ReturnType<typeof setInterval> | null = null;
+
+    const run = () => {
+      const pc = api.pcRef?.current;
+      if (!pc) {
+        pollTimer = setInterval(run, 100);
+        return;
+      }
+      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+
+      const derive = () => {
+        const conn = pc.connectionState;
+        const ice = pc.iceConnectionState;
+        const gathering = pc.iceGatheringState;
+        const signaling = pc.signalingState;
+
+        if (videoReady && (conn === 'connected' || ice === 'connected' || ice === 'completed')) {
+          setStage(5);
+        } else if (conn === 'connected' || ice === 'connected' || ice === 'completed') {
+          setStage(4);
+        } else if (ice === 'checking') {
+          setStage(3);
+        } else if (gathering === 'gathering') {
+          setStage(2);
+        } else if (signaling !== 'stable' || conn === 'connecting') {
+          setStage(1);
+        } else {
+          setStage(0);
+        }
+      };
+
+      derive();
+      pc.addEventListener('connectionstatechange', derive);
+      pc.addEventListener('iceconnectionstatechange', derive);
+      pc.addEventListener('icegatheringstatechange', derive);
+      pc.addEventListener('signalingstatechange', derive);
+
+      return () => {
+        pc.removeEventListener('connectionstatechange', derive);
+        pc.removeEventListener('iceconnectionstatechange', derive);
+        pc.removeEventListener('icegatheringstatechange', derive);
+        pc.removeEventListener('signalingstatechange', derive);
+        if (pollTimer) clearInterval(pollTimer);
+      };
+    };
+
+    run();
+  }, [api.pcRef, videoReady]);
+
+  // Stage 5 takeoff → hold ~1000ms then mark launch complete (hides overlay)
+  const [launchComplete, setLaunchComplete] = useState(false);
+  useEffect(() => {
+    if (stage !== 5) { setLaunchComplete(false); return; }
+    const t = setTimeout(() => setLaunchComplete(true), 1000);
+    return () => clearTimeout(t);
+  }, [stage]);
+
+  // Reset launch state when the browser changes (new session)
+  useEffect(() => {
+    setStage(0);
+    setLaunchComplete(false);
+    setVideoReady(false);
+  }, [browserName]);
+
+  // Map stage number to display text (TASK 3)
+  const stageText = () => {
+    switch (stage) {
+      case 0: return 'Connecting to session…';
+      case 1: return 'Requesting browser session…';
+      case 2: return 'Gathering ICE candidates…';
+      case 3: return 'Checking network routes…';
+      case 4: return 'Connected — waking up browser…';
+      case 5: return `Launching ${browserName}!`;
+      default: return 'Connecting to session…';
+    }
+  };
   // Track drag state: which button is currently held down
   const dragRef = useRef<{ button: 'left' | 'right' | 'middle' } | null>(null);
   // Track actual viewport dimensions (not video element dimensions which may be 0 for WebRTC)
@@ -417,42 +529,39 @@ export function BrowserViewport({ api, connectionState, videoRef, immersive, vol
         onMouseMove={isConnected ? handleMouseMove : undefined}
         onContextMenu={handleContextMenu}
       />
-      {/* Rocket launch pad — shown while connecting; shoots up when the stream connects */}
-      <AnimatePresence>
-        {isConnecting && (
-          <motion.div
-            key="rocket-launch-pad"
-            className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-6 pointer-events-none"
-            exit={{ y: -1000, opacity: 0 }}
-            transition={{ duration: 0.6, ease: 'easeIn' }}
-          >
+      {/* Rocket launch overlay — real WebRTC-driven stages, shown while connecting */}
+      {!launchComplete && (
+        <div
+          className="absolute inset-0 z-40 flex flex-col items-center justify-center pointer-events-none bg-black/70 backdrop-blur-sm"
+          style={{ display: isConnected && stage !== 5 ? 'none' : 'flex' }}
+        >
+          <div className="flex flex-col items-center gap-4 text-center">
+            {/* Rocket */}
             <div className="relative flex flex-col items-center">
-              <motion.div
+              <div
                 className="text-6xl leading-none select-none"
-                animate={{ y: [0, -2, 2, -2, 2, 0] }}
-                transition={{ repeat: Infinity, duration: 0.2 }}
+                style={{
+                  animation: isReducedMotion
+                    ? 'none'
+                    : stage === 5
+                    ? 'rocketLaunch 900ms cubic-bezier(0.22, 1, 0.36, 1) forwards'
+                    : 'rocketFloat 2s ease-in-out infinite',
+                }}
               >
                 🚀
-              </motion.div>
-              {/* Smoke puffs rising from the pad */}
-              <div className="relative h-4 w-44">
-                {[0, 1, 2].map(i => (
-                  <motion.div
-                    key={i}
-                    className="absolute top-0 h-5 w-5 rounded-full bg-white/30"
-                    style={{ left: `${20 + i * 30}%` }}
-                    animate={{ scale: [0.3, 2.2], opacity: [0.7, 0] }}
-                    transition={{ repeat: Infinity, duration: 1.4, delay: i * 0.35, ease: 'easeOut' }}
-                  />
-                ))}
               </div>
-              {/* Launch pad */}
-              <div className="h-3 w-44 rounded-full bg-gray-600 shadow-lg" />
             </div>
-            <p className="font-mono text-green-400 text-sm text-center px-8">{loadingStage}</p>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            {/* Stage text */}
+            <p
+              className={`font-mono text-sm md:text-base text-sky-300 px-8 ${
+                isReducedMotion ? '' : 'animate-fadein'
+              }`}
+            >
+              {stageText()}
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* Overlay for non-connected states */}
       {!isConnected && (

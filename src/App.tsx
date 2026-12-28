@@ -1753,6 +1753,7 @@ export default function App() {
           isConnecting={isConnecting}
           loadingStage={loadingStage}
           selectedBrowser={selectedBrowser}
+          browserName={BROWSER_META[selectedBrowser]?.label || selectedBrowser}
         />
       </div>
 
