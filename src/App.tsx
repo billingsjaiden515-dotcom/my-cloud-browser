@@ -313,6 +313,12 @@ export default function App() {
   const isConnecting = connectionState === 'connecting';
   const isBusy = isConnecting;
 
+  // Resolve the human-readable browser name from the API's browser list so the
+  // idle-card pill and rocket stage-5 text show e.g. "Google Chrome" instead of
+  // the raw slug "google-chrome".
+  const selectedBrowserObj = availableBrowsers.find((b: { name: string; displayName?: string }) => b.name === selectedBrowser);
+  const browserName = selectedBrowserObj?.displayName || BROWSER_META[selectedBrowser]?.label || selectedBrowser;
+
   // Sync URL input with current URL, but NEVER while the user is editing the
   // input (focused) — overwriting a focused input's value mid-edit both eats
   // keystrokes and re-triggers the select-on-focus highlight.
@@ -1754,7 +1760,7 @@ export default function App() {
           isConnecting={isConnecting}
           loadingStage={loadingStage}
           selectedBrowser={selectedBrowser}
-          browserName={BROWSER_META[selectedBrowser]?.label || selectedBrowser}
+          browserName={browserName}
           onStartSession={handleStart}
         />
       </div>

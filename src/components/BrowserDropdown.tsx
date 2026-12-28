@@ -97,7 +97,17 @@ export function BrowserDropdown({ browsers, selected, onSelect }: BrowserDropdow
           color: 'var(--text)',
         }}
       >
-        <BrowserLogo name={selected} size={14} />
+        <img
+          src={getFavicon(selected)}
+          alt={selected}
+          width="16"
+          height="16"
+          className="shrink-0 rounded"
+          onError={(e) => {
+            const el = e.target as HTMLImageElement;
+            el.src = `data:image/svg+xml;utf8,${encodeURIComponent(GLOBE_SVG)}`;
+          }}
+        />
         <span className="text-xs truncate" style={{ maxWidth: '120px' }}>
           {browsers.find((b) => b.name === selected)?.displayName || selected}
         </span>
