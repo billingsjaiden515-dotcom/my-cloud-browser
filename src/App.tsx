@@ -931,7 +931,13 @@ export default function App() {
       style={{ background: 'var(--bg)', color: 'var(--text)' }}
     >
       {/* RBI UI — hidden via CSS (not unmounted) so WebRTC stream stays alive */}
-      <div style={{ display: view === 'rbi' ? 'block' : 'none' }}>
+      <div
+          key="rbi"
+          style={{
+            display: view === 'rbi' ? 'block' : 'none',
+            animation: view === 'rbi' ? 'viewIn 280ms cubic-bezier(0.22, 1, 0.36, 1) both' : 'none',
+          }}
+        >
       {/* ─── Toolbar ──────────────────────────────────────────────────────────── */}
       {!immersive && (
         <div
@@ -939,7 +945,10 @@ export default function App() {
           style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}
         >
           {/* Top bar: logo + controls + status */}
-          <div className="flex items-center gap-2 px-3 h-[52px]">
+          <div
+            className="flex items-center gap-2 px-3 h-[52px]"
+            style={{ animation: view === 'rbi' ? 'navSlideDown 240ms cubic-bezier(0.22, 1, 0.36, 1) both' : 'none' }}
+          >
             {/* Logo */}
             <div className="flex items-center gap-2 shrink-0 mr-1">
               <div
@@ -1758,23 +1767,30 @@ export default function App() {
 
       </div>
 
-      {view === 'mode-select' && (
-        <ModeSelectScreen onPickRbi={() => setView('rbi')} onPickVdi={() => setView('vdi-selector')} />
-      )}
-      {view === 'vdi-selector' && (
-        <VdiSelectorScreen
-          onBack={() => setView('mode-select')}
-          onPickOs={(os) => { setSelectedOs(os); setView('vdi-loading'); }}
-          cloakProps={{
-            customTitle, setCustomTitle,
-            customFavicon, setCustomFavicon,
-            CLOAK_PRESETS,
-            applyPreset,
-          }}
-        />
-      )}
-      {view === 'vdi-loading' && (
-        <VdiLoadingScreen osName={selectedOs?.name} onBack={() => setView('vdi-selector')} />
+      {view !== 'rbi' && (
+        <div
+          key={view}
+          style={{ animation: 'viewIn 280ms cubic-bezier(0.22, 1, 0.36, 1) both' }}
+        >
+          {view === 'mode-select' && (
+            <ModeSelectScreen onPickRbi={() => setView('rbi')} onPickVdi={() => setView('vdi-selector')} />
+          )}
+          {view === 'vdi-selector' && (
+            <VdiSelectorScreen
+              onBack={() => setView('mode-select')}
+              onPickOs={(os) => { setSelectedOs(os); setView('vdi-loading'); }}
+              cloakProps={{
+                customTitle, setCustomTitle,
+                customFavicon, setCustomFavicon,
+                CLOAK_PRESETS,
+                applyPreset,
+              }}
+            />
+          )}
+          {view === 'vdi-loading' && (
+            <VdiLoadingScreen osName={selectedOs?.name} onBack={() => setView('vdi-selector')} />
+          )}
+        </div>
       )}
     </div>
   );
