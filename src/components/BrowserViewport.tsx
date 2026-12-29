@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { RemoteBrowserApi, ConnectionState } from '@/hooks/useRemoteBrowser';
-import { motion, AnimatePresence } from 'framer-motion';
+
 
 // ── Resize debounce threshold (ms) ─────────────────────────────────────────────
 const RESIZE_DEBOUNCE_MS = 150;
@@ -55,7 +55,6 @@ export function BrowserViewport({ api, connectionState, videoRef, immersive, vol
   const [videoReady, setVideoReady] = useState(false);
   const [isReducedMotion, setIsReducedMotion] = useState(false);
   const isConnected = connectionState === 'connected';
-  const connectedSince = useRef<number | null>(null);
   const startedAtRef = useRef<number | null>(null);
   const [launchComplete, setLaunchComplete] = useState(false);
 
@@ -95,6 +94,19 @@ export function BrowserViewport({ api, connectionState, videoRef, immersive, vol
 
       if (ready !== videoReady) {
         setVideoReady(ready);
+      }
+
+      // Diagnostic log once when connection completes / video becomes ready
+      if (ready && !videoReady) {
+        console.log('[video]', {
+          w: v?.videoWidth,
+          h: v?.videoHeight,
+          rs: v?.readyState,
+          paused: v?.paused,
+          hasStream: !!v?.srcObject,
+          display: v ? getComputedStyle(v).display : null,
+          opacity: v ? getComputedStyle(v).opacity : null,
+        });
       }
 
       // 4s failsafe from Start click: force videoReady + stage 5
@@ -142,12 +154,25 @@ export function BrowserViewport({ api, connectionState, videoRef, immersive, vol
     return () => clearTimeout(t);
   }, [stage]);
 
+  // Safety: after launchComplete, ensure video is visible and playing.
+  // Rocket overlay unmounts when launchComplete is true; this re-asserts
+  // video visibility in case any earlier logic hid it.
+  useEffect(() => {
+    if (!launchComplete) return;
+    const v = videoRef.current;
+    if (v) {
+      v.style.display = 'block';
+      v.style.opacity = '1';
+      v.style.visibility = 'visible';
+      v.play().catch(() => {});
+    }
+  }, [launchComplete, videoRef]);
+
   // Reset launch state when the browser changes (new session)
   useEffect(() => {
     setStage(0);
     setLaunchComplete(false);
     setVideoReady(false);
-    connectedSince.current = null;
     startedAtRef.current = null;
   }, [browserName]);
 
@@ -167,7 +192,6 @@ export function BrowserViewport({ api, connectionState, videoRef, immersive, vol
       setStage(0);
       setLaunchComplete(false);
       setVideoReady(false);
-      connectedSince.current = null;
       startedAtRef.current = null;
       // Release the video stream so it doesn't hold memory / keep decoding
       const v = videoRef.current;
@@ -553,23 +577,23 @@ export function BrowserViewport({ api, connectionState, videoRef, immersive, vol
     >
       {/* Main content area: fills space between nav bar and status bar */}
       <div className="relative flex-1 min-h-0 w-full overflow-hidden bg-black" style={{ minHeight: 'calc(100vh - 100px)' }}>
-        <motion.video
+        <video
         ref={videoRef}
         autoPlay
         playsInline
+        muted
         className="cursor-default select-none"
-        initial={{ y: 150, opacity: 0 }}
-        animate={isConnected ? { y: 0, opacity: 1 } : { y: 150, opacity: 0 }}
-        transition={{ duration: 0.5, ease: 'easeOut' }}
         style={{
-          display: 'block',
+          position: 'absolute',
+          inset: 0,
           width: '100%',
           height: '100%',
-          opacity: 1,
-          cursor: 'default',
-          // object-fit cover ensures video exactly fits the container with cropping (no stretching).
           objectFit: 'cover',
           objectPosition: 'top',
+          display: 'block',
+          opacity: 1,
+          visibility: 'visible',
+          zIndex: 1,
           userSelect: 'none',
           WebkitUserSelect: 'none',
           MozUserSelect: 'none',
