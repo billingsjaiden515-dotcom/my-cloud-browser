@@ -312,6 +312,16 @@ export default function App() {
   const isConnected = connectionState === 'connected';
   const isConnecting = connectionState === 'connecting';
   const isBusy = isConnecting;
+  const [videoReady, setVideoReady] = useState(false);
+  // isFullyConnected requires WebRTC connected AND video actually decoding (videoWidth > 0).
+  // Prevents the green dot from showing while the socket is open but no frames have arrived.
+  const pc = api.pcRef?.current;
+  const conn = pc?.connectionState;
+  const ice = pc?.iceConnectionState;
+  const isFullyConnected =
+    videoReady &&
+    !!videoRef.current?.videoWidth &&
+    (conn === 'connected' || ice === 'connected' || ice === 'completed');
 
   // Resolve the human-readable browser name from the API's browser list so the
   // idle-card pill and rocket stage-5 text show e.g. "Google Chrome" instead of
@@ -1089,7 +1099,10 @@ export default function App() {
 
             {/* Right-side controls */}
             <div className="flex items-center gap-0.5 shrink-0 ml-1">
-              <StatusIndicator state={connectionState} compact />
+              <StatusIndicator
+                state={isFullyConnected ? 'connected' : connectionState === 'connected' && !videoReady ? 'connecting' : connectionState}
+                compact
+              />
 
               <ToolbarBtn
                 icon={<EyeOff className="w-4 h-4" />}
@@ -1770,6 +1783,7 @@ export default function App() {
           selectedBrowser={selectedBrowser}
           browserName={browserName}
           onStartSession={handleStart}
+          onVideoReady={setVideoReady}
         />
       </div>
 
@@ -1782,7 +1796,9 @@ export default function App() {
           <BrowserLogo name={selectedBrowser} size={12} />
           <span className="truncate">{currentTitle}</span>
           <span className="ml-auto shrink-0">
-            <StatusIndicator state={connectionState} />
+            <StatusIndicator
+              state={isFullyConnected ? 'connected' : connectionState === 'connected' && !videoReady ? 'connecting' : connectionState}
+            />
           </span>
         </div>
       )}

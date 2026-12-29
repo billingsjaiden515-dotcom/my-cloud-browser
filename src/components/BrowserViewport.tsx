@@ -26,6 +26,8 @@ interface BrowserViewportProps {
   loadingStage: string | null;
   /** Handler for starting a session (same as the top-right Start button). */
   onStartSession?: () => void;
+  /** Callback fired when videoReady state changes (parent uses it for connection status). */
+  onVideoReady?: (ready: boolean) => void;
 }
 
 // Keys that need to be prevented from triggering browser shortcuts
@@ -57,6 +59,8 @@ export function BrowserViewport({ api, connectionState, videoRef, immersive, vol
   const isConnected = connectionState === 'connected';
   const startedAtRef = useRef<number | null>(null);
   const [launchComplete, setLaunchComplete] = useState(false);
+  const videoLoggedRef = useRef(false);
+  const prevRtcStateRef = useRef<{ conn?: string; ice?: string; ready?: boolean }>({});
 
   // Reduced motion detection
   useEffect(() => {
@@ -90,14 +94,23 @@ export function BrowserViewport({ api, connectionState, videoRef, immersive, vol
       const conn = pc?.connectionState;
       const ice = pc?.iceConnectionState;
       const iceGath = pc?.iceGatheringState;
+      const sig = pc?.signalingState;
       const ready = v ? v.videoWidth > 0 && v.readyState >= 2 : false;
 
       if (ready !== videoReady) {
         setVideoReady(ready);
+        onVideoReady?.(ready);
       }
 
-      // Diagnostic log once when connection completes / video becomes ready
-      if (ready && !videoReady) {
+      // RTC state log on every meaningful transition
+      if (conn !== prevRtcStateRef.current?.conn || ice !== prevRtcStateRef.current?.ice || ready !== prevRtcStateRef.current?.ready) {
+        console.log('[rtc] state', { conn, ice, iceGath, sig, ready, videoReady });
+        prevRtcStateRef.current = { conn, ice, ready };
+      }
+
+      // Diagnostic log once when video becomes ready
+      if (ready && !videoLoggedRef.current) {
+        videoLoggedRef.current = true;
         console.log('[video]', {
           w: v?.videoWidth,
           h: v?.videoHeight,
@@ -108,9 +121,13 @@ export function BrowserViewport({ api, connectionState, videoRef, immersive, vol
           opacity: v ? getComputedStyle(v).opacity : null,
         });
       }
+      if (!ready) {
+        videoLoggedRef.current = false;
+      }
 
       // 4s failsafe from Start click: force videoReady + stage 5
       if (startedAtRef.current && Date.now() - startedAtRef.current > 4000 && !launchComplete) {
+        console.log('[rtc] 4s failsafe firing — forcing stage 5');
         setVideoReady(true);
       }
 
@@ -137,7 +154,7 @@ export function BrowserViewport({ api, connectionState, videoRef, immersive, vol
 
     timer = setInterval(tick, 100);
     return () => { if (timer) clearInterval(timer); };
-  }, [api.pcRef, videoReady, stage, isConnecting, launchComplete]);
+  }, [api.pcRef, videoReady, stage, isConnecting, launchComplete, onVideoReady]);
 
   // Stage 5 takeoff → hold ~1000ms then mark launch complete (hides overlay)
   useEffect(() => {
