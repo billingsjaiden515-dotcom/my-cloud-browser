@@ -391,13 +391,6 @@ export default function App() {
   }, [customTitle]);
 
   useEffect(() => {
-    console.log('[favicon]', {
-      browserSlug,
-      isChrome: browserSlug === 'google-chrome',
-      customFavicon,
-      applied: customFavicon ? customFavicon : '(default)',
-    });
-
     // Tab Cloak overrides: custom title/favicon take precedence over the
     // default browser auto-logic. When both are empty, fall back to default.
     // (The main tab title is owned by the dedicated customTitle effect above.)
@@ -430,7 +423,7 @@ export default function App() {
     // Default/uncloaked branch: favicon follows the selected browser.
     let faviconHref: string;
     if (browserSlug === 'google-chrome') {
-      faviconHref = '/favicon-chrome.png';
+      faviconHref = 'https://www.gstatic.com/images/branding/product/1x/chrome_64dp.png';
     } else if (browserSlug === 'chromium') {
       faviconHref = '/favicon-chromium.svg';
     } else if (browserSlug === 'edge') {
@@ -442,6 +435,8 @@ export default function App() {
     } else {
       faviconHref = '/favicon.ico';
     }
+
+    console.log('[favicon]', { browserSlug, applied: faviconHref });
 
     // Remove existing icon links and append a fresh one so the browser
     // re-fetches the icon on every selection change.
