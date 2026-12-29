@@ -56,6 +56,8 @@ export function BrowserViewport({ api, connectionState, videoRef, immersive, vol
   const [isReducedMotion, setIsReducedMotion] = useState(false);
   const isConnected = connectionState === 'connected';
   const connectedSince = useRef<number | null>(null);
+  const startedAtRef = useRef<number | null>(null);
+  const [launchComplete, setLaunchComplete] = useState(false);
 
   // Reduced motion detection
   useEffect(() => {
@@ -66,75 +68,66 @@ export function BrowserViewport({ api, connectionState, videoRef, immersive, vol
     return () => mq.removeEventListener('change', handler);
   }, []);
 
-  // UNIFIED POLLING LOOP — reads live WebRTC + video state every 200ms
-  // and derives the rocket stage. Replaces event-listener-only tracking so
-  // the overlay never gets stuck when events fire before listeners attach.
+  // Record when Start Session was clicked / isConnecting became true
+  // (drives the 4s failsafe and 500ms stage-2 advance).
+  useEffect(() => {
+    if (isConnecting && startedAtRef.current === null) {
+      startedAtRef.current = Date.now();
+    }
+    if (!isConnecting) {
+      startedAtRef.current = null;
+    }
+  }, [isConnecting]);
+
+  // Video-driven rocket stage machine with 100ms polling + 4s failsafe.
+  // Reads the live <video> element and WebRTC states every tick, advancing
+  // stages monotonically so the overlay never gets stuck on stage 0.
   useEffect(() => {
     let timer: ReturnType<typeof setInterval> | null = null;
 
     const tick = () => {
-      const pc = api.pcRef?.current;
       const v = videoRef.current;
+      const pc = api.pcRef?.current;
       const conn = pc?.connectionState;
       const ice = pc?.iceConnectionState;
       const iceGath = pc?.iceGatheringState;
-      const sig = pc?.signalingState;
-      const hasRemoteDesc = pc ? pc.remoteDescription !== null : false;
       const ready = v ? v.videoWidth > 0 && v.readyState >= 2 : false;
 
       if (ready !== videoReady) {
         setVideoReady(ready);
       }
 
+      // 4s failsafe from Start click: force videoReady + stage 5
+      if (startedAtRef.current && Date.now() - startedAtRef.current > 4000 && !launchComplete) {
+        setVideoReady(true);
+      }
+
       let next: number;
-      if (!pc || sig === 'closed' || !hasRemoteDesc) {
+      if (!isConnecting && stage === 0) {
         next = 0;
-      } else if (!hasRemoteDesc) {
-        next = 1;
-      } else if (iceGath === 'gathering' && ice !== 'connected' && ice !== 'completed' && conn !== 'connected') {
-        next = 2;
+      } else if (videoReady || (startedAtRef.current && Date.now() - startedAtRef.current > 4000)) {
+        next = 5;
+      } else if (conn === 'connected' || ice === 'connected' || ice === 'completed') {
+        next = 4;
       } else if (ice === 'checking' || conn === 'connecting') {
         next = 3;
-      } else if ((conn === 'connected' || ice === 'connected' || ice === 'completed') && !ready) {
-        next = 4;
-      } else if ((conn === 'connected' || ice === 'connected' || ice === 'completed') && ready) {
-        next = 5;
+      } else if (iceGath === 'gathering' || (startedAtRef.current && Date.now() - startedAtRef.current > 500)) {
+        next = 2;
       } else {
-        next = 0;
+        next = 1;
       }
 
-      if (next !== stage) setStage(next);
+      if (next !== stage) {
+        console.log('[rocket] stage', next, { conn, ice, videoReady });
+        setStage(next);
+      }
     };
 
-    timer = setInterval(tick, 200);
+    timer = setInterval(tick, 100);
     return () => { if (timer) clearInterval(timer); };
-  }, [api.pcRef, videoReady, stage]);
-
-  // Safety net: if connected > 4s and stage < 5, force-advance to stage 5
-  useEffect(() => {
-    if (isConnected && stage < 5) {
-      if (connectedSince.current === null) connectedSince.current = Date.now();
-      else if (Date.now() - connectedSince.current > 4000) {
-        setStage(5);
-      }
-    } else {
-      connectedSince.current = null;
-    }
-  }, [isConnected, stage]);
-
-  // Safety timeout: if stage 5 hasn't triggered after 5s connected, force-hide overlay
-  useEffect(() => {
-    let t: ReturnType<typeof setTimeout> | null = null;
-    if (isConnected && stage < 5) {
-      t = setTimeout(() => {
-        setLaunchComplete(true);
-      }, 5000);
-    }
-    return () => { if (t) clearTimeout(t); };
-  }, [isConnected, stage]);
+  }, [api.pcRef, videoReady, stage, isConnecting, launchComplete]);
 
   // Stage 5 takeoff → hold ~1000ms then mark launch complete (hides overlay)
-  const [launchComplete, setLaunchComplete] = useState(false);
   useEffect(() => {
     if (stage !== 5) { setLaunchComplete(false); return; }
     const t = setTimeout(() => {
@@ -155,6 +148,7 @@ export function BrowserViewport({ api, connectionState, videoRef, immersive, vol
     setLaunchComplete(false);
     setVideoReady(false);
     connectedSince.current = null;
+    startedAtRef.current = null;
   }, [browserName]);
 
   // Full state reset on session end (disconnect / closed / failed / disconnected)
@@ -174,6 +168,7 @@ export function BrowserViewport({ api, connectionState, videoRef, immersive, vol
       setLaunchComplete(false);
       setVideoReady(false);
       connectedSince.current = null;
+      startedAtRef.current = null;
       // Release the video stream so it doesn't hold memory / keep decoding
       const v = videoRef.current;
       if (v) {
@@ -534,6 +529,14 @@ export function BrowserViewport({ api, connectionState, videoRef, immersive, vol
   // stretches the video for display. Calling setViewport would physically
   // resize the X11 window and trigger a resize feedback loop.
 
+  // Video readiness handlers: native React events on the <video> element.
+  // Fires as soon as the stream produces a decodable frame (videoWidth > 0),
+  // driving stage 5 and hiding the rocket overlay.
+  const handleVideoEvent = useCallback(() => {
+    const v = videoRef.current;
+    if (v && v.videoWidth > 0) setVideoReady(true);
+  }, [videoRef]);
+
   return (
     <div
       ref={containerRef}
@@ -576,6 +579,11 @@ export function BrowserViewport({ api, connectionState, videoRef, immersive, vol
         onDoubleClick={handleDoubleClick}
         onMouseMove={isConnected ? handleMouseMove : undefined}
         onContextMenu={handleContextMenu}
+        onLoadedMetadata={handleVideoEvent}
+        onLoadedData={handleVideoEvent}
+        onCanPlay={handleVideoEvent}
+        onPlaying={handleVideoEvent}
+        onResize={handleVideoEvent}
       />
       {/* Rocket launch overlay — real WebRTC-driven stages, shown while connecting */}
       {!launchComplete && (isConnecting || stage > 0 || connectionState === 'connecting') && (
@@ -611,8 +619,10 @@ export function BrowserViewport({ api, connectionState, videoRef, immersive, vol
         </div>
       )}
 
-      {/* Idle / empty state — shown only when there is no active session (not connecting/connected). */}
-      {connectionState === 'disconnected' && !isConnecting && stage === 0 && (
+      {/* Idle / empty state — shown only when no session is active AND not
+          connecting/connected. Must never appear simultaneously with the
+          rocket overlay. */}
+      {!isConnecting && !isConnected && !videoReady && stage === 0 && !launchComplete && (
         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center px-6 pb-16">
           <div
             className="max-w-lg w-full rounded-2xl border p-8 text-center"
